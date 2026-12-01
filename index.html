@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahntransfers Handout</title>
+<meta name="description" content="Handout zur Präsentation: Astrodynamik, Bahntransfers und Gravitationsmanöver. Formeln, Tabellen und Zahlen aus der Seminararbeit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;700&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+/* Handout zur Präsentation (handout/index.html).
+   Gestaltung nach Teil A des Drehbuchs: Palette und Fasen aus ui/theme.py, Aufbau der
+   Review-Seiten (tools/review/template.html). Vier Farben mit je einer Bedeutung:
+   Cyan Daten, Magenta zweites Modell / zweite Achse, Amber Energie und Warnung,
+   Grün Ergebnis. Dunkel wie das Spiel, hell zum Drucken. */
+:root {
+  --bg: #08131a; --panel: #0e1c24; --sunk: #0a171e; --ink: #dae7eb; --dim: #8ea6af; --line: #23404b;
+  --cyan: #45c3d3; --magenta: #ec64ad; --amber: #ffb347; --green: #62d98f;
+  --cyan-line: #17b2c4; --magenta-line: #d9519f; --amber-line: #eda63c; --green-line: #48d97c;
+  --cyan-soft: rgba(69,195,211,.10); --amber-soft: rgba(255,179,71,.10); --green-soft: rgba(98,217,143,.10); --magenta-soft: rgba(236,100,173,.10);
+  --body-fill: #1d3a46; --sun: #eda63c; --imgbg: #05080d; --shadow: rgba(0,0,0,.35);
+  --display: "Silkscreen", "Courier New", monospace;
+  --head: "Oxanium", "Segoe UI", system-ui, sans-serif;
+  --body: "Oxanium", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #e8eef0; --panel: #f8fbfc; --sunk: #eef3f5; --ink: #13242c; --dim: #4c626c; --line: #bfd0d6;
+  --cyan: #0a7a8a; --magenta: #a0236a; --amber: #9a5800; --green: #1b7443;
+  --cyan-line: #0a7a8a; --magenta-line: #a0236a; --amber-line: #b56a00; --green-line: #1b7443;
+  --cyan-soft: rgba(10,122,138,.09); --amber-soft: rgba(154,88,0,.09); --green-soft: rgba(27,116,67,.09); --magenta-soft: rgba(160,35,106,.08);
+  --body-fill: #c9dbe1; --sun: #c98a00; --imgbg: #ffffff; --shadow: rgba(10,30,40,.08);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1080px; margin: 0 auto; padding: 24px 0 80px; display: flex; flex-direction: column; gap: 26px; }
+h1 { font-family: var(--head); font-weight: 700; font-size: clamp(26px, 4.6vw, 42px); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--head); font-weight: 700; font-size: clamp(21px, 3vw, 27px); line-height: 1.2; margin: 0; }
+h3 { font-family: var(--head); font-weight: 700; font-size: 18px; margin: 0; }
+p { margin: 0; max-width: 72ch; }
+a { color: var(--cyan); }
+.dim { color: var(--dim); }
+.eyebrow { font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.num { font-family: var(--head); font-variant-numeric: tabular-nums; }
+
+/* Kopf und Navigation */
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 8px max(16px, env(safe-area-inset-left, 0px)); }
+.top-in { max-width: 1080px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+.jump { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; flex: 1; min-width: 0; padding-bottom: 2px; }
+.jump a, .btn { font-family: var(--display); font-size: 11px; letter-spacing: .1em; padding: 3px 9px 2px; color: var(--cyan);
+  border: 1px solid var(--cyan); text-decoration: none; white-space: nowrap; background: transparent; cursor: pointer; }
+.jump a:hover, .jump a:focus-visible, .btn:hover, .btn:focus-visible { background: var(--cyan); color: var(--panel); outline: none; }
+.btn[aria-pressed="true"] { background: var(--cyan); color: var(--panel); }
+
+.hero { display: flex; flex-direction: column; gap: 10px; }
+.byline { font-family: var(--head); color: var(--dim); font-size: 16px; }
+
+/* Panels mit Fase wie im HUD */
+.frame { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 2px 10px var(--shadow); min-width: 0;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  padding: 22px clamp(16px, 3vw, 30px) 26px; display: flex; flex-direction: column; gap: 16px; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; }
+.tab { font-family: var(--display); font-size: 11px; letter-spacing: .12em; padding: 3px 10px 2px; color: var(--panel); background: var(--cyan);
+  clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px); white-space: nowrap; }
+.frage { border-left: 3px solid var(--cyan); background: var(--cyan-soft); padding: 12px 16px; font-size: 18px; max-width: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--line); background: var(--sunk); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); }
+.tile .big { font-family: var(--head); font-weight: 700; font-size: 30px; line-height: 1.15; color: var(--green); font-variant-numeric: tabular-nums; }
+.tile.warn .big { color: var(--amber); }
+.tile .what { font-size: 15px; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.cols > *, .frame > * { min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ul.pts { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 72ch; }
+
+/* Formeln */
+.eqs { display: flex; flex-direction: column; gap: 6px; }
+.eq { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; border-left: 3px solid var(--line); padding: 2px 0 2px 12px; overflow-x: auto; }
+.eq > span:first-child { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.eq .katex-display { margin: .3em 0; text-align: left; }
+.eq .katex-display > .katex { text-align: left; }
+.eq .n { font-family: var(--display); font-size: 10.5px; color: var(--dim); letter-spacing: .08em; white-space: nowrap; }
+.eq .lbl { grid-column: 1 / -1; font-size: 13.5px; color: var(--dim); margin-top: -4px; }
+
+/* Tabellen */
+.tbl { overflow-x: auto; border: 1px solid var(--line); position: relative; }
+.eq, .jump { position: relative; }
+table { border-collapse: collapse; font-size: 15px; width: 100%; }
+th { font-family: var(--display); font-weight: 400; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim);
+  text-align: right; padding: 8px 10px; background: var(--sunk); border-bottom: 1px solid var(--line); vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td:first-child { white-space: normal; min-width: 11em; }
+tr:last-child td { border-bottom: 0; }
+tr.grp td { font-family: var(--display); font-size: 10.5px; letter-spacing: .08em; color: var(--cyan); background: var(--cyan-soft); text-align: left; padding: 5px 10px; }
+tr.warn td { background: var(--amber-soft); color: var(--amber); }
+td.ok { color: var(--green); font-weight: 700; }
+td.bad { color: var(--amber); font-weight: 700; }
+caption { caption-side: bottom; text-align: left; font-size: 13.5px; color: var(--dim); padding: 6px 10px; }
+
+/* Grafiken und Regler */
+.fig { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; }
+.fig svg { width: 100%; height: auto; display: block; background: var(--imgbg); border: 1px solid var(--line); }
+.fig figcaption, .note { font-size: 14px; color: var(--dim); }
+.ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.ctl label { font-family: var(--display); font-size: 10.5px; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+.ctl output { font-family: var(--head); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 7.5em; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--cyan); }
+.read { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.read div { border-left: 3px solid var(--line); padding-left: 10px; display: flex; flex-direction: column; }
+.read .k { font-family: var(--display); font-size: 10px; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+.read .v { font-family: var(--head); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.play { min-width: 5.5em; }
+/* Bilder aus dem Spiel: Reiter je Schritt, Klick vergrößert */
+.shots { margin: 4px 0 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 900px; border-top: 1px solid var(--line); padding-top: 14px; }
+.shots[data-ratio="4 / 3"] { max-width: 640px; }
+.cols .shots { border-top: 0; padding-top: 0; margin: 0; }
+.shots .eyebrow { color: var(--green); }
+.shots .seg .btn[aria-selected="true"] { background: var(--cyan); color: var(--panel); }
+.shots .pic { position: relative; border: 1px solid var(--line); background: #05080d; cursor: zoom-in; }
+.shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+.shots .pic::after { content: "IM SPIEL"; position: absolute; left: 8px; bottom: 8px; font-family: var(--display); font-size: 10px; letter-spacing: .1em;
+  color: var(--green); border: 1px solid var(--green); background: rgba(5,8,13,.75); padding: 2px 6px 1px; }
+.shots figcaption { font-size: 14px; color: var(--dim); }
+.lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(3,6,10,.94); display: none; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+.lightbox.on { display: flex; }
+.lightbox img { max-width: 100%; max-height: 100%; border: 1px solid var(--line); }
+
+th .katex, .eyebrow .katex { text-transform: none; }
+.tbl.wrap td { white-space: normal; }
+svg text { font-family: var(--head); font-size: 13px; fill: var(--dim); }
+svg .lab { font-family: var(--display); font-size: 10px; letter-spacing: .06em; }
+svg .c { stroke: var(--cyan-line); fill: none; }
+svg .m { stroke: var(--magenta-line); fill: none; }
+svg .a { stroke: var(--amber-line); fill: none; }
+svg .g { stroke: var(--green-line); fill: none; }
+svg .o { stroke: var(--line); fill: none; }
+svg .dash { stroke-dasharray: 5 5; }
+svg .tc { fill: var(--cyan); } svg .tm { fill: var(--magenta); } svg .ta { fill: var(--amber); } svg .tg { fill: var(--green); } svg .ti { fill: var(--ink); }
+
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 6.5em; gap: 10px; align-items: center; font-size: 15px; }
+.bar .track { height: 18px; background: var(--sunk); border: 1px solid var(--line); position: relative; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; }
+.bar .val { font-family: var(--head); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+.callout { border-left: 3px solid var(--amber); background: var(--amber-soft); padding: 10px 14px; max-width: 72ch; }
+.callout.good { border-color: var(--green); background: var(--green-soft); }
+
+details { border: 1px solid var(--line); background: var(--sunk); }
+details > summary { cursor: pointer; padding: 10px 14px; font-family: var(--display); font-size: 11px; letter-spacing: .1em; color: var(--cyan); text-transform: uppercase; }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+details > .in { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+dl.gloss { display: grid; grid-template-columns: minmax(9em, auto) minmax(0, 1fr); gap: 8px 18px; margin: 0; }
+dl.gloss dt { font-family: var(--head); font-weight: 700; }
+dl.gloss dd { margin: 0; }
+@media (max-width: 560px) { .eq { grid-template-columns: minmax(0, 1fr); gap: 0; } .eq .n { order: -1; } .eq .lbl { margin-top: 0; } dl.gloss { grid-template-columns: minmax(0, 1fr); } dl.gloss dd { margin-bottom: 6px; } .bar { grid-template-columns: 6.5em minmax(0, 1fr) 5.5em; } .ctl { grid-template-columns: minmax(0, 1fr) auto; } .ctl label { grid-column: 1 / -1; } }
+ol.src { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+ol.src li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; }
+ol.src .k { font-family: var(--head); color: var(--dim); }
+footer { font-size: 14px; color: var(--dim); display: flex; flex-direction: column; gap: 4px; }
+
+@media print {
+  :root { --bg: #fff; --panel: #fff; --sunk: #f3f6f7; --ink: #111; --dim: #444; --line: #bbb;
+    --cyan: #0a6f7d; --magenta: #9a1f63; --amber: #8a4f00; --green: #17683b;
+    --cyan-line: #0a7a8a; --magenta-line: #a0236a; --amber-line: #b56a00; --green-line: #1b7443;
+    --body-fill: #dde8ec; --sun: #c98a00; --imgbg: #fff; --shadow: transparent; color-scheme: light; }
+  body { font-size: 11pt; padding: 0; }
+  .top, .ctl, .seg, .btn, .lightbox, .noprint { display: none !important; }
+  .frame { box-shadow: none; clip-path: none; break-inside: auto; padding: 10px 0 14px; border: 0; border-top: 2px solid var(--line); }
+  .fig, .tbl, .eq, .tile { break-inside: avoid; }
+  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tile .big { font-size: 20px; }
+  .frame { gap: 10px; }
+  table { font-size: 9.5pt; }
+  td, th { padding: 4px 6px; }
+  .tbl.wrap td, td:first-child { white-space: normal; min-width: 0; }
+  .head, h3 { break-after: avoid; }
+  .cols { break-inside: avoid; }
+  .eq .katex { font-size: 1em; }
+  .tbl, .eq > span:first-child { overflow: visible; }
+  details > summary { display: none; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Abschnitte">
+  <div class="top-in">
+    <div class="jump">
+      <a href="#simulation">SIMULATION</a><a href="#bahnen">BAHNEN</a><a href="#ellipse">ELLIPSE</a><a href="#energie">ENERGIE</a><a href="#oberth">OBERTH</a>
+      <a href="#hohmann">HOHMANN</a><a href="#schneller">SCHNELLER</a><a href="#vorbeiflug">VORBEIFLUG</a><a href="#saturn">SATURN</a>
+      <a href="#modelle">MODELLE</a><a href="#vergleich">VERGLEICH</a><a href="#grenzen">GRENZEN</a><a href="#formeln">FORMELN</a>
+      <a href="#begriffe">BEGRIFFE</a><a href="#quellen">QUELLEN</a>
+    </div>
+    <button class="btn" id="theme" type="button" aria-pressed="false" title="Helle Darstellung, auch zum Drucken">HELL</button>
+  </div>
+</nav>
+
+<main class="page">
+
+<header class="hero">
+  <div class="eyebrow">Seminarkurs Astronomie · Handout zur Präsentation</div>
+  <h1>Astrodynamik: Bahntransfers und Gravitationsmanöver</h1>
+  <div class="byline">Martin Schwarz · Amy Johnson Gymnasium</div>
+</header>
+
+<section class="frame" id="frage">
+  <div class="head"><h2>Problemfrage</h2><span class="tab">FOLIE 5</span></div>
+  <p class="frage">Wie stark senken energieoptimale Bahntransfers gegenüber schnelleren Transfers sowie Gravitationsmanöver gegenüber dem direkten Transfer den Geschwindigkeitsaufwand interplanetarer Missionen, und wie genau lassen sich die berechneten Einsparungen in einer eigenen Simulation reproduzieren?</p>
+  <div class="tiles">
+    <div class="tile"><span class="eyebrow">Mars</span><span class="big">31 % · 44 %</span><span class="what">weniger \(\Delta v\) mit Hohmann statt der schnellen Bahnen bis 1,75 und 2,0 AE</span></div>
+    <div class="tile"><span class="eyebrow">Saturn</span><span class="big">7,3 % · 2,9 %</span><span class="what">weniger \(\Delta v\) mit Vorbeiflug an Jupiter statt direktem Hohmann-Transfer</span></div>
+    <div class="tile"><span class="eyebrow">Simulation</span><span class="big">&lt; 2 %</span><span class="what">Abweichung der Einsparung von der Rechnung, Mars und Variante 1</span></div>
+    <div class="tile warn"><span class="eyebrow">Simulation</span><span class="big">14,7 %</span><span class="what">kleinere Einsparung in Variante 2, die Sonne wirkt in Jupiters Einflusssphäre mit</span></div>
+  </div>
+</section>
+
+<!-- 0 Simulation -->
+<section class="frame" id="simulation">
+  <div class="head"><h2>Die Simulation</h2><span class="tab">FOLIE 6</span></div>
+  <div class="cols">
+    <figure class="shots" data-shots="f06_3|VORHERSAGE, AP, PE, KNOTEN" data-ratio="16 / 9"><figcaption>Folie 6: die vorausberechnete Bahn, ihre Apsiden Ap und Pe und ein Manöverknoten mit der Bahn danach.</figcaption></figure>
+    <div class="stack">
+      <ul class="pts">
+        <li>Zweidimensional, mit der Sonne, allen Planeten, Pluto und 17 Monden.</li>
+        <li>Die Linie ist die vorausberechnete Bahn des Schiffs, Ap und Pe ihre Apsiden.</li>
+        <li>Ein <b>Manöverknoten</b> plant einen Schub. Die zweite Linie zeigt sofort die Bahn danach.</li>
+        <li>Alle Schübe einer Mission zusammen ergeben den Geschwindigkeitsaufwand \(\Delta v\). Je größer er ist, desto mehr Treibstoff braucht die Mission.</li>
+      </ul>
+      <p class="note">Das Schiff wird im Feld aller Körper zugleich Schritt für Schritt berechnet. Die Präsentation läuft im Spiel selbst, die Bilder auf dieser Seite stammen aus diesem Präsentationsmodus.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 1 Umlaufbahnen -->
+<section class="frame" id="bahnen">
+  <div class="head"><h2>Umlaufbahnen</h2><span class="tab">FOLIE 2</span></div>
+  <div class="cols">
+    <figure class="fig">
+      <svg id="svg-kanone" viewBox="0 0 420 380" width="420" height="380" role="img" aria-label="Bahn eines Schiffs 300 km über der Erde je nach Geschwindigkeit"></svg>
+      <div class="ctl"><label for="v-kanone">Geschwindigkeit</label><input id="v-kanone" type="range" min="5" max="11.5" step="0.01" value="7.73"><output id="o-kanone" for="v-kanone"></output></div>
+      <div class="seg" id="seg-kanone"></div>
+    </figure>
+    <div class="stack">
+      <div class="read">
+        <div><span class="k">Bahnform</span><span class="v" id="r-form">-</span></div>
+        <div><span class="k">Gegenseite</span><span class="v" id="r-gegen">-</span></div>
+      </div>
+      <p>Start 300 km über der Erde, Geschwindigkeit waagerecht. Das Schiff fällt immer. Ab 7,73 km/s krümmt sich die Erde unter ihm genauso schnell weg, wie es fällt.</p>
+      <div class="eqs">
+        <div class="eq"><span>$$v_k = \sqrt{\frac{\mu}{r}} \approx 7{,}73\ \mathrm{km/s}$$</span><span class="n">GL. 12</span><span class="lbl">Kreisbahngeschwindigkeit bei r = 6 678 km</span></div>
+        <div class="eq"><span>$$v_{esc} = \sqrt{\frac{2\mu}{r}} = \sqrt{2}\,v_k \approx 10{,}93\ \mathrm{km/s}$$</span><span class="n">GL. 13</span><span class="lbl">Fluchtgeschwindigkeit, darüber kehrt das Schiff nicht zurück</span></div>
+      </div>
+      <p class="note">Die Erde läuft mit 29,8 km/s um die Sonne. Jedes Schiff, das von der Erde startet, hat diese Geschwindigkeit schon.</p>
+    </div>
+  </div>
+  <figure class="shots" data-shots="f02_1|5 KM/S;f02_2|7 KM/S;f02_3|7,7 KM/S;f02_4|9 KM/S;f02_5|11 KM/S" data-ratio="4 / 3"><figcaption>Folie 2 im Präsentationsmodus: dasselbe Schiff 300 km über der Erde mit verschiedenen Geschwindigkeiten. Die Linie ist die Vorhersage des Spiels.</figcaption></figure>
+</section>
+
+<!-- 2 Keplerellipse -->
+<section class="frame" id="ellipse">
+  <div class="head"><h2>Keplerellipse</h2><span class="tab">FOLIE 3</span></div>
+  <div class="cols">
+    <figure class="fig">
+      <svg id="svg-ellipse" viewBox="0 0 420 300" width="420" height="300" role="img" aria-label="Ellipse mit Brennpunkt, Periapsis und Apoapsis"></svg>
+      <div class="ctl"><label for="e-ellipse">Exzentrizität</label><input id="e-ellipse" type="range" min="0" max="0.95" step="0.01" value="0.5"><output id="o-ellipse" for="e-ellipse"></output></div>
+      <figcaption>Gleiche große Halbachse \(a\) bei jeder Exzentrizität, also gleiche Umlaufzeit.</figcaption>
+    </figure>
+    <div class="stack">
+      <ul class="pts">
+        <li>Der Zentralkörper sitzt in einem <b>Brennpunkt</b>, nicht in der Mitte.</li>
+        <li><b>Periapsis</b> (Pe): tiefster Punkt, dort ist das Schiff am schnellsten.</li>
+        <li><b>Apoapsis</b> (Ap): höchster Punkt, dort am langsamsten.</li>
+        <li>Die Umlaufzeit hängt nur von \(a\) ab.</li>
+      </ul>
+      <div class="eqs">
+        <div class="eq"><span>$$r = \frac{h^2}{\mu}\,\frac{1}{1 + e\cos\nu}$$</span><span class="n">GL. 5</span><span class="lbl">Bahngleichung, \(\nu\) wahre Anomalie</span></div>
+        <div class="eq"><span>$$2a = r_p + r_a, \qquad e = \frac{r_a - r_p}{r_a + r_p}$$</span><span class="n">GL. 7 · 6</span></div>
+        <div class="eq"><span>$$T = \frac{2\pi}{\sqrt{\mu}}\,a^{3/2}$$</span><span class="n">GL. 8</span><span class="lbl">drittes Keplersches Gesetz</span></div>
+      </div>
+      <p class="note">In der Ebene reichen \(a\), \(e\) und die Lage der Periapsis. Im Raum kämen Neigung und Lage der Bahnebene dazu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Energie -->
+<section class="frame" id="energie">
+  <div class="head"><h2>Bahn und Energie</h2><span class="tab">FOLIE 7</span></div>
+  <div class="cols">
+    <div class="eqs">
+      <div class="eq"><span>$$\varepsilon = \frac{v^2}{2} - \frac{\mu}{r}$$</span><span class="n">GL. 9</span><span class="lbl">spezifische Bahnenergie: Bewegung plus Lage</span></div>
+      <div class="eq"><span>$$\varepsilon = -\frac{\mu}{2a}$$</span><span class="n">GL. 10</span><span class="lbl">die Energie hängt nur von der großen Halbachse ab</span></div>
+      <div class="eq"><span>$$v^2 = \mu\left(\frac{2}{r} - \frac{1}{a}\right)$$</span><span class="n">GL. 11</span><span class="lbl">Vis-viva-Gleichung, Geschwindigkeit an jedem Ort der Bahn</span></div>
+      <div class="eq"><span>$$v_\infty^2 = 2\,\varepsilon$$</span><span class="n">GL. 14</span><span class="lbl">hyperbolische Exzessgeschwindigkeit bei \(\varepsilon &gt; 0\)</span></div>
+    </div>
+    <div class="stack">
+      <div class="tbl"><table>
+        <thead><tr><th>Bahnenergie</th><th>Bahnform</th></tr></thead>
+        <tbody>
+          <tr><td>\(\varepsilon &lt; 0\)</td><td>Ellipse oder Kreis, gebunden</td></tr>
+          <tr><td>\(\varepsilon = 0\)</td><td>Parabel, gerade entkommen</td></tr>
+          <tr><td>\(\varepsilon &gt; 0\)</td><td>Hyperbel, mit \(v_\infty\) auf Abstand</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="pts">
+        <li>Schub in Flugrichtung hebt die gegenüberliegende Seite der Bahn, Bremsen senkt sie.</li>
+        <li>Größere Bahn = mehr Energie. Jeder Bahnwechsel ist ein Energiewechsel und kostet Geschwindigkeitsaufwand \(\Delta v\).</li>
+        <li>Alle Schübe einer Mission zusammen: \(\Delta v_{ges} = \sum_i |\Delta\vec v_i|\) (Gl. 16). Bremsen zählt genauso wie Beschleunigen.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Oberth -->
+<section class="frame" id="oberth">
+  <div class="head"><h2>Oberth-Effekt</h2><span class="tab">FOLIE 8</span></div>
+  <div class="cols">
+    <figure class="fig">
+      <svg id="svg-oberth" viewBox="0 0 420 300" width="420" height="300" role="img" aria-label="Erdbahn von 300 auf 20 000 km Höhe mit Schub an Periapsis oder Apoapsis"></svg>
+      <div class="ctl"><label for="dv-oberth">Schub</label><input id="dv-oberth" type="range" min="0" max="1000" step="10" value="300"><output id="o-oberth" for="dv-oberth"></output></div>
+      <div class="seg"><button class="btn" type="button" data-wo="pe" aria-pressed="true">SCHUB AN PE</button><button class="btn" type="button" data-wo="ap" aria-pressed="false">SCHUB AN AP</button></div>
+    </figure>
+    <div class="stack">
+      <div class="eqs">
+        <div class="eq"><span>$$\Delta\varepsilon = v\,\Delta v + \frac{\Delta v^2}{2}$$</span><span class="n">GL. 17</span><span class="lbl">Energiegewinn eines Schubs in Flugrichtung</span></div>
+      </div>
+      <div class="read">
+        <div><span class="k">Schub an Pe</span><span class="v" id="r-pe">-</span><span class="note">Ap steigt</span></div>
+        <div><span class="k">Schub an Ap</span><span class="v" id="r-ap">-</span><span class="note">Pe steigt</span></div>
+        <div><span class="k">Verhältnis</span><span class="v" id="r-ratio">-</span><span class="note">Energiegewinn Pe zu Ap</span></div>
+      </div>
+      <p>Bahn von 300 auf 20 000 km Höhe: an der Periapsis fliegt das Schiff 9,76 km/s, an der Apoapsis 2,47 km/s. Derselbe Schub bringt dort, wo das Schiff schon schnell ist, mehr Energie.</p>
+      <div class="callout good">Große Schübe setzt man möglichst tief im Schwerefeld. Das gilt auch beim Bremsen am Ziel.</div>
+    </div>
+  </div>
+  <figure class="shots" data-shots="f08_2|SCHUB AN PE;f08_3|SCHUB AN AP" data-ratio="4 / 3"><figcaption>Folie 8: die Bahn von 300 auf 20 000 km Höhe vor und nach einem Schub von 300 m/s.</figcaption></figure>
+</section>
+
+<!-- 5 Hohmann -->
+<section class="frame" id="hohmann">
+  <div class="head"><h2>Hohmann-Transfer</h2><span class="tab">FOLIE 9 · 10</span></div>
+  <div class="cols">
+    <figure class="fig">
+      <svg id="svg-hohmann" viewBox="0 0 420 380" width="420" height="380" role="img" aria-label="Hohmann-Transfer von der Erdbahn zur Marsbahn mit Phasenwinkel"></svg>
+      <div class="ctl"><label for="t-hohmann">Flugtag</label><input id="t-hohmann" type="range" min="0" max="258.8" step="0.1" value="0"><output id="o-hohmann" for="t-hohmann"></output></div>
+      <div class="seg"><button class="btn play" type="button" id="play-hohmann">ABSPIELEN</button></div>
+      <div class="read">
+        <div><span class="k">Mars vor der Erde</span><span class="v" id="r-hoh-gamma">-</span></div>
+        <div><span class="k">Schiff zum Mars</span><span class="v" id="r-hoh-dist">-</span></div>
+      </div>
+      <figcaption>Maßstäblich, Kreisbahnen. Grün das Schiff auf der Transferellipse, Cyan die Erde, Magenta der Mars. Beim Start steht der Mars 44,3° vor der Erde, nach 259 Tagen treffen sich Schiff und Mars.</figcaption>
+    </figure>
+    <div class="stack">
+      <div class="eqs">
+        <div class="eq"><span>$$a_t = \frac{r_1 + r_2}{2} = 1{,}262\ \mathrm{AE}$$</span><span class="n">GL. 20</span></div>
+        <div class="eq"><span>$$\Delta v_1 = v_{t,1} - v_{k,1}, \qquad \Delta v_2 = v_{k,2} - v_{t,2}$$</span><span class="n">GL. 22</span><span class="lbl">\(v_t\) aus der Vis-viva-Gleichung, \(v_k\) Kreisbahn</span></div>
+        <div class="eq"><span>$$t_H = \pi\sqrt{\frac{a_t^3}{\mu}} \approx 259\ \mathrm{d}$$</span><span class="n">GL. 24</span><span class="lbl">halbe Umlaufzeit der Transferellipse</span></div>
+        <div class="eq"><span>$$\gamma_1 = \pi - n_2\,t_H \approx 44{,}3^\circ$$</span><span class="n">GL. 26</span><span class="lbl">Phasenwinkel beim Start, \(n_2 = 2\pi/T_2\)</span></div>
+        <div class="eq"><span>$$T_{syn} = \frac{T_1\,T_2}{|T_1 - T_2|} \approx 780\ \mathrm{d}$$</span><span class="n">GL. 27</span><span class="lbl">so oft kehrt das Startfenster wieder</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Hohmann-Transfer Erde–Mars</th><th>Impuls an der Erde</th><th>Impuls am Mars</th><th>Summe</th></tr></thead>
+    <tbody>
+      <tr><td>Erdbahn zur Marsbahn, um die Sonne</td><td>2,94 km/s</td><td>2,65 km/s</td><td>5,59 km/s</td></tr>
+      <tr><td>Kreisbahn 300 km um die Erde zur Kreisbahn 300 km um den Mars (wie im Spiel)</td><td>3,59 km/s</td><td>2,09 km/s</td><td class="ok">5,68 km/s</td></tr>
+    </tbody>
+    <caption>Tab. 1 der Arbeit, gerundet. Aus der Umlaufbahn heraus kosten Abflug und Einfang zusammen nur 0,09 km/s mehr, da beide Impulse tief im Schwerefeld wirken.</caption>
+  </table></div>
+  <details><summary>Abflug und Ankunft aus einer Umlaufbahn</summary><div class="in">
+    <p>An der Grenze der Einflusssphäre muss das Schiff die Exzessgeschwindigkeit \(v_\infty\) haben, beim Hohmann-Transfer genau \(\Delta v_1\) bzw. \(\Delta v_2\) (Gl. 30). Der Impuls in der Umlaufbahn folgt aus der Periapsisgeschwindigkeit der Hyperbel:</p>
+    <div class="eqs">
+      <div class="eq"><span>$$v_p^2 = v_{esc}^2 + v_\infty^2$$</span><span class="n">GL. 31</span></div>
+      <div class="eq"><span>$$\Delta v_P = \sqrt{\frac{2\mu_P}{r_0} + v_\infty^2} - \sqrt{\frac{\mu_P}{r_0}}$$</span><span class="n">GL. 32</span></div>
+    </div>
+  </div></details>
+  <figure class="shots" data-shots="f10_0|ABFLUG;f10_1|UM DIE SONNE;f10_2|AM MARS;f10_3|ERGEBNIS" data-ratio="16 / 9"><figcaption>Folie 10: der Flug im Spiel aus der Kreisbahn 300 km über der Erde, mit idealen Impulsen.</figcaption></figure>
+</section>
+
+<!-- 6 Schneller -->
+<section class="frame" id="schneller">
+  <div class="head"><h2>Schneller zum Mars</h2><span class="tab">FOLIE 11 · 12 · 13</span></div>
+  <div class="cols">
+    <figure class="fig">
+      <svg id="svg-schnell" viewBox="0 0 420 380" width="420" height="380" role="img" aria-label="Drei Transferellipsen zum Mars mit Apoapsis 1,52, 1,75 und 2,0 AE"></svg>
+      <figcaption>Maßstäblich. Die schnellen Ellipsen schneiden die Marsbahn vor ihrer Apoapsis.</figcaption>
+    </figure>
+    <div class="stack">
+      <h3>Geschwindigkeitsaufwand und Flugzeit</h3>
+      <div class="bars" id="bars-mars"></div>
+      <p>Die schnellste Bahn ist 122 Tage früher da und braucht 79 % mehr \(\Delta v\). Jeder weitere gewonnene Tag wird teurer.</p>
+      <div class="eqs">
+        <div class="eq"><span>$$v_\perp = \frac{r_1\,v_{t,1}}{r_2}, \qquad v_r = \sqrt{v_{t,2}^2 - v_\perp^2}$$</span><span class="n">GL. 33 · 34</span><span class="lbl">seitlicher und radialer Anteil im Schnittpunkt mit der Marsbahn</span></div>
+        <div class="eq"><span>$$v_{\infty,2} = \sqrt{\left(v_{k,2} - v_\perp\right)^2 + v_r^2}$$</span><span class="n">GL. 35</span><span class="lbl">den radialen Anteil hat der Mars nicht, er muss abgebremst werden</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Transfer Erde–Mars</th><th>Apoapsis</th><th>Flugzeit</th><th>\(v_{\infty}\) Erde</th><th>\(v_{\infty}\) Mars</th><th>Impuls Erde</th><th>Impuls Mars</th><th>Summe</th></tr></thead>
+    <tbody>
+      <tr><td>Hohmann-Transfer</td><td>1,52 AE</td><td>259 d</td><td>2,94</td><td>2,65</td><td>3,59</td><td>2,09</td><td class="ok">5,68</td></tr>
+      <tr><td>schnellerer Transfer</td><td>1,75 AE</td><td>162 d</td><td>3,82</td><td>6,10</td><td>3,85</td><td>4,37</td><td>8,22</td></tr>
+      <tr><td>schnellerer Transfer</td><td>2,0 AE</td><td>137 d</td><td>4,61</td><td>8,12</td><td>4,13</td><td>6,04</td><td>10,17</td></tr>
+    </tbody>
+    <caption>Tab. 2 der Arbeit, Geschwindigkeiten in km/s, zwischen Kreisbahnen in 300 km Höhe um beide Planeten. Die Bremsimpulse am Mars sind kleiner als \(v_\infty\), weil sie an der Periapsis wirken (Oberth-Effekt).</caption>
+  </table></div>
+  <figure class="shots" data-shots="f13_0|HOHMANN;f13_1|1,75 AE;f13_2|2,0 AE" data-ratio="16 / 9"><figcaption>Folie 13: Ankunft am Mars jeweils 1,5 Stunden vor der Periapsis im Bezugssystem des Mars. Beim Hohmann-Transfer holt der Mars das Schiff von hinten ein, die schnellen Bahnen kommen von der Sonnenseite und fliegen fast gerade vorbei.</figcaption></figure>
+</section>
+
+<!-- 7 Vorbeiflug -->
+<section class="frame" id="vorbeiflug">
+  <div class="head"><h2>Gravitationsmanöver</h2><span class="tab">FOLIE 14</span></div>
+  <figure class="fig">
+    <svg id="svg-vorbeiflug" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="Vorbeiflug im System des Planeten und im System der Sonne"></svg>
+    <figcaption>Zahlen von Variante 2 am Jupiter, Pfeillängen maßstäblich. Links: aus Sicht des Planeten kommt das Schiff mit 5,64 km/s an und fliegt mit 5,64 km/s weg, um 133,2° gedreht. Rechts: aus Sicht der Sonne kommt Jupiters Bahngeschwindigkeit \(v_P\) dazu, aus 7,41 km/s werden 17,41 km/s. Cyan \(v_P\), Magenta \(v_\infty\), Amber und Grün das Ergebnis.</figcaption>
+  </figure>
+  <figure class="fig">
+    <svg id="svg-vb-zeit" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="Derselbe Vorbeiflug im zeitlichen Verlauf, links um Jupiter, rechts um die Sonne"></svg>
+    <div class="ctl"><label for="t-vb">Tage zur Periapsis</label><input id="t-vb" type="range" min="-40" max="40" step="0.1" value="-25"><output id="o-vb" for="t-vb"></output></div>
+    <div class="seg"><button class="btn play" type="button" id="play-vb">ABSPIELEN</button></div>
+    <div class="read">
+      <div><span class="k">Abstand zu Jupiter</span><span class="v" id="r-vb-r">-</span></div>
+      <div><span class="k">relativ zu Jupiter</span><span class="v tm" id="r-vb-vrel" style="color:var(--magenta)">-</span></div>
+      <div><span class="k">relativ zur Sonne</span><span class="v" id="r-vb-vsun" style="color:var(--green)">-</span></div>
+    </div>
+    <figcaption>Variante 2 im zeitlichen Verlauf, nach der Patched-Conics-Näherung gerechnet (in der Einflusssphäre zieht nur Jupiter). Links der Ausschnitt um Jupiter, rechts derselbe Weg um die Sonne mit Jupiters Einflusssphäre als Kreis. Relativ zu Jupiter ist das Schiff vorher und nachher gleich schnell, relativ zur Sonne nicht.</figcaption>
+  </figure>
+  <div class="cols">
+    <div class="eqs">
+      <div class="eq"><span>$$\vec v = \vec v_P + \vec v_\infty$$</span><span class="n">GL. 29</span><span class="lbl">Geschwindigkeit relativ zur Sonne an der Grenze der Einflusssphäre</span></div>
+      <div class="eq"><span>$$e = 1 + \frac{r_p\,v_\infty^2}{\mu_P}, \qquad \sin\frac{\delta}{2} = \frac{1}{e}$$</span><span class="n">GL. 37 · 38</span><span class="lbl">Umlenkwinkel \(\delta\): groß bei kleinem Abstand \(r_p\) und schwerem Planeten</span></div>
+      <div class="eq"><span>$$\Delta v_\mathrm{VB} = 2\,v_\infty\sin\frac{\delta}{2} = \frac{2\,v_\infty}{e}$$</span><span class="n">GL. 40</span><span class="lbl">Geschwindigkeitsänderung durch den Vorbeiflug, ohne Treibstoff</span></div>
+    </div>
+    <ul class="pts">
+      <li>Im System des Planeten bleibt der Betrag von \(v_\infty\) gleich, nur die Richtung dreht sich.</li>
+      <li>Im System der Sonne kann das Schiff dadurch schneller oder langsamer werden. Die Energie stammt aus der Bewegung des Planeten, der dabei unmessbar wenig langsamer wird.</li>
+      <li>Der Umlenkwinkel ist begrenzt: der Abstand kann nicht unter den Planetenradius sinken. Jupiter dreht bei \(v_\infty = 5{,}64\ \mathrm{km/s}\) höchstens um 158,4°.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 Saturn -->
+<section class="frame" id="saturn">
+  <div class="head"><h2>Zum Saturn über Jupiter</h2><span class="tab">FOLIE 15 · 16 · 17</span></div>
+  <div class="cols">
+    <figure class="fig">
+      <svg id="svg-saturn" viewBox="0 0 420 420" width="420" height="420" role="img" aria-label="Direkter Transfer zum Saturn und zwei Wege über Jupiter"></svg>
+      <figcaption>Maßstäblich, Stellungen der Planeten nicht eingezeichnet. Cyan direkt, Magenta über Jupiter, hell Variante 1, kräftig Variante 2.</figcaption>
+    </figure>
+    <div class="stack">
+      <div class="tbl wrap"><table>
+        <thead><tr><th>Vorbeiflug am Jupiter</th><th>Variante 1</th><th>Variante 2</th></tr></thead>
+        <tbody>
+          <tr><td>Abstand an der Periapsis</td><td>21,7 \(R_\mathrm{J}\)</td><td>5 \(R_\mathrm{J}\)</td></tr>
+          <tr><td>Umlenkwinkel \(\delta\)</td><td>91,95°</td><td>133,15°</td></tr>
+          <tr><td>Exzentrizität der Hyperbel</td><td>1,391</td><td>1,090</td></tr>
+          <tr><td>\(\Delta v_\mathrm{VB}\) ohne Treibstoff</td><td>8,12 km/s</td><td>10,36 km/s</td></tr>
+          <tr><td>Geschwindigkeit danach</td><td>14,40 km/s</td><td>17,41 km/s</td></tr>
+          <tr><td>Ankunft an der Saturnbahn</td><td>tangential, in der Apoapsis</td><td>schräg, Apoapsis bei 42 AE</td></tr>
+        </tbody>
+        <caption>Vor dem Vorbeiflug in beiden Varianten 7,41 km/s, Jupiter läuft mit 13,06 km/s.</caption>
+      </table></div>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Transfer Erde–Saturn</th><th>Abflug Erde</th><th>\(v_\infty\) Saturn</th><th>Einschwenken Saturn</th><th>Summe</th><th>Flugzeit</th><th>Ersparnis</th></tr></thead>
+    <tbody>
+      <tr><td>direkter Hohmann-Transfer</td><td>7,28</td><td>5,44</td><td>10,78</td><td>18,07</td><td>2 223 d</td><td>-</td></tr>
+      <tr><td>über Jupiter, Variante 1</td><td>6,30</td><td>2,42</td><td>10,45</td><td>16,75</td><td>3 464 d</td><td class="ok">7,3 %</td></tr>
+      <tr><td>über Jupiter, Variante 2</td><td>6,30</td><td>7,95</td><td>11,25</td><td>17,55</td><td>2 059 d</td><td class="ok">2,9 %</td></tr>
+    </tbody>
+    <caption>Tab. 4 und 5 der Arbeit, Geschwindigkeiten in km/s, zwischen Kreisbahnen in 300 km Höhe um Erde und Saturn. Variante 2 ist günstiger und zugleich schneller als der direkte Weg.</caption>
+  </table></div>
+  <div class="cols">
+    <div class="callout">Am Saturn kommt wenig vom Gewinn an. Selbst ohne \(v_\infty\) kostet das Einschwenken in die enge Bahn schon \(v_{esc} - v_k \approx 10{,}37\ \mathrm{km/s}\). Die Einsparung entsteht vor allem beim Abflug, weil das Schiff die Erde nur noch Richtung Jupiter verlassen muss.</div>
+    <div class="callout good">Kontrolllauf im Spiel: derselbe Flug mit Jupiter 60° weiter auf seiner Bahn. Ohne Vorbeiflug kehrt das Schiff nach 990 Tagen bei 772,93 Gm um, knapp innerhalb der Jupiterbahn (778,3 Gm). Die Energie für den Weg zum Saturn stammt also aus dem Vorbeiflug.</div>
+  </div>
+  <figure class="shots" data-shots="f16_0|UM JUPITER;f16_1|PERIAPSIS;f16_2|UM DIE SONNE;f16_3|+201 TAGE;f17_0|KONTROLLLAUF;f17_1|NACH 990 TAGEN" data-ratio="16 / 9"><figcaption>Folien 16 und 17: Variante 2 im Bezugssystem Jupiters und der Sonne, danach der Kontrolllauf mit Jupiter 60° weiter auf seiner Bahn.</figcaption></figure>
+</section>
+
+<!-- 9 Modelle -->
+<section class="frame" id="modelle">
+  <div class="head"><h2>Zwei-Körper und N-Körper</h2><span class="tab">FOLIE 18 · 19</span></div>
+  <div class="cols">
+    <div class="stack">
+      <h3>Rechnung: Patched-Conics-Näherung</h3>
+      <p>Der Flug wird in Abschnitte zerlegt, in denen nur ein Körper zieht. Für zwei Körper ist die Bahn immer ein Kegelschnitt, eine fertige Lösung.</p>
+      <div class="eqs">
+        <div class="eq"><span>$$\ddot{\vec r} = -\frac{\mu}{r^3}\,\vec r$$</span><span class="n">GL. 3</span><span class="lbl">Zweikörperproblem</span></div>
+        <div class="eq"><span>$$r_{SOI} = r\left(\frac{\mu_P}{\mu_\odot}\right)^{2/5}$$</span><span class="n">GL. 28</span><span class="lbl">Radius der Einflusssphäre</span></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Einflusssphäre</th><th>Radius</th></tr></thead>
+        <tbody>
+          <tr><td>Erde</td><td>0,92 Mio. km</td></tr>
+          <tr><td>Mars</td><td>0,58 Mio. km</td></tr>
+          <tr><td>Jupiter</td><td>48,2 Mio. km</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="stack">
+      <h3>Simulation: N-Körper</h3>
+      <p>Alle Körper ziehen gleichzeitig. Ab drei Körpern gibt es keine geschlossene Lösung mehr, die Bahn wird in kleinen Schritten numerisch berechnet.</p>
+      <div class="eqs">
+        <div class="eq"><span>$$\ddot{\vec R}_i = -G\sum_{j \neq i} m_j\,\frac{\vec R_i - \vec R_j}{\left|\vec R_i - \vec R_j\right|^3}$$</span><span class="n">GL. 19</span><span class="lbl">N-Körperproblem</span></div>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Beide Modelle im Spiel (Variante 2)</th><th>Abstand der Schiffe</th></tr></thead>
+        <tbody>
+          <tr><td>Eintritt in Jupiters Einflusssphäre</td><td>0</td></tr>
+          <tr><td>nach 30 Tagen</td><td>54 000 km</td></tr>
+          <tr><td>an der Periapsis, nach 88 Tagen</td><td>0,85 Mio. km</td></tr>
+          <tr><td>am Austritt, nach 175 Tagen</td><td class="bad">3,59 Mio. km</td></tr>
+        </tbody>
+        <caption>Gemessen im Spiel, Taste 8 (COMPARE). Gleicher Ort und gleiche Geschwindigkeit beim Umschalten.</caption>
+      </table></div>
+    </div>
+  </div>
+  <p class="note">In der Simulation der Arbeit liefen die Planeten auf festen Kepler-Bahnen, nur das Schiff spürte alle Körper. Inzwischen rechnet das Spiel auch die Planeten als N-Körper-System.</p>
+  <figure class="shots" data-shots="f19_0|EINTRITT;f19_1|PERIAPSIS;f19_2|AUSTRITT" data-ratio="16 / 9"><figcaption>Folie 19: beide Modelle vom selben Zustand am Eintritt in Jupiters Einflusssphäre, Cyan N-Körper, Magenta Zwei-Körper, oben rechts der Abstand der beiden Schiffe.</figcaption></figure>
+</section>
+
+<!-- 10 Vergleich -->
+<section class="frame" id="vergleich">
+  <div class="head"><h2>Rechnung und Simulation</h2><span class="tab">FOLIE 20</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>\(\Delta v\) gespart</th><th>Rechnung</th><th>Simulation</th><th>Abweichung</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">MARS: HOHMANN STATT SCHNELLER BAHN</td></tr>
+      <tr><td>Apoapsis 1,75 AE</td><td>2 542 m/s</td><td>2 496 m/s</td><td class="ok">1,8 %</td></tr>
+      <tr><td>Apoapsis 2,0 AE</td><td>4 495 m/s</td><td>4 459 m/s</td><td class="ok">0,8 %</td></tr>
+      <tr class="grp"><td colspan="4">SATURN: ÜBER JUPITER STATT DIREKT</td></tr>
+      <tr><td>Variante 1</td><td>1 322 m/s</td><td>1 300 m/s</td><td class="ok">1,6 %</td></tr>
+      <tr class="warn"><td>Variante 2</td><td>524 m/s</td><td>447 m/s</td><td>14,7 %</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="tbl"><table>
+      <thead><tr><th>Gesamtaufwand</th><th>Rechnung</th><th>Simulation</th><th>Flugzeit R / S</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">MARS</td></tr>
+        <tr><td>Hohmann-Transfer</td><td>5,68</td><td>5,69</td><td>258,8 / 255,5 d</td></tr>
+        <tr><td>bis 1,75 AE</td><td>8,22</td><td>8,18</td><td>161,9 / 163,0 d</td></tr>
+        <tr><td>bis 2,0 AE</td><td>10,17</td><td>10,14</td><td>137,2 / 137,8 d</td></tr>
+        <tr class="grp"><td colspan="4">SATURN</td></tr>
+        <tr><td>direkt</td><td>18,07</td><td>18,07</td><td>2 223 / 2 215 d</td></tr>
+        <tr><td>Variante 1</td><td>16,75</td><td>16,77</td><td>3 464 / 3 194 d</td></tr>
+        <tr><td>Variante 2</td><td>17,55</td><td>17,62</td><td>2 059 / 1 999 d</td></tr>
+      </tbody>
+      <caption>Tab. 3 und 5 der Arbeit, Aufwand in km/s.</caption>
+    </table></div>
+    <div class="stack">
+      <p><b>Warum Variante 2 abweicht:</b> In Jupiters großer Einflusssphäre zieht auch die Sonne. Das Schiff verlässt sie um 106 m/s schneller, als es eingetreten ist (\(v_\infty\) beim Eintritt 5 483 m/s, beim Austritt 5 589 m/s, in der Rechnung durchgehend 5 644 m/s), und kommt mit 8,21 statt 7,94 km/s am Saturn an. Das Einschwenken kostet 59 m/s mehr.</p>
+      <p><b>Variante 1</b> braucht dafür einen um 8,8 % größeren Abstand an der Periapsis, damit das Schiff weiterhin in der Apoapsis an der Saturnbahn ankommt.</p>
+      <div class="callout good">Rechenfehler der Simulation: auf dem Weg zum Mars nach 259 Tagen nur etwa 6 m Ortsabweichung, die Geschwindigkeit weicht um weniger als 0,001 mm/s ab.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Grenzen -->
+<section class="frame" id="grenzen">
+  <div class="head"><h2>Grenzen des Modells</h2><span class="tab">FOLIE 21 · 22</span></div>
+  <div class="cols">
+    <div class="stack">
+      <p>Rechnung und Simulation teilen dieselben Annahmen. Ihre Übereinstimmung sagt deshalb nichts über diese Annahmen aus.</p>
+      <ul class="pts">
+        <li>Kreisförmige Planetenbahnen</li>
+        <li>Alles in einer Ebene, keine Bahnneigungen</li>
+        <li>Ideale Impulse, Schub ohne Dauer</li>
+        <li>Planetenstellungen frei gewählt, kein echtes Datum</li>
+      </ul>
+      <div class="callout">Mit der echten Exzentrizität der Marsbahn (0,0934) kostet derselbe Hohmann-Transfer je nach Ankunftsort etwa 5,55 bis 5,85 km/s. Das ist mehr als jede Abweichung zwischen Rechnung und Simulation am Mars.</div>
+    </div>
+    <div class="stack">
+      <div class="tbl"><table>
+        <thead><tr><th>Aussage</th><th>gilt real</th></tr></thead>
+        <tbody>
+          <tr><td>Hohmann günstiger als schnellere Transfers</td><td class="ok">ja</td></tr>
+          <tr><td>Vorbeiflug spart Aufwand</td><td class="ok">ja</td></tr>
+          <tr><td>Einsparung von genau 447 m/s in Variante 2</td><td class="bad">nein</td></tr>
+          <tr><td>Flugzeiten und Startfenster</td><td class="bad">nein</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout good">Faustregel: Ein Ergebnis ist nicht mehr verlässlich, sobald eine vernachlässigte Wirkung ungefähr so groß ist wie das Ergebnis selbst.</div>
+    </div>
+  </div>
+  <figure class="shots" data-shots="f21_2|NAHE PERIHEL;f21_3|NAHE APHEL" data-ratio="4 / 3"><figcaption>Folie 21: der Hohmann-Transfer mit der echten Exzentrizität der Marsbahn, Ankunft nahe Perihel und nahe Aphel.</figcaption></figure>
+  <h3>Verbesserungen</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Erweiterung</th><th>Aufwand</th><th>Nutzen</th></tr></thead>
+    <tbody>
+      <tr><td>echte Bahnformen und Startdatum</td><td>gering</td><td class="ok">hoch</td></tr>
+      <tr><td>Ephemeriden (gemessene Planetenpositionen)</td><td>mittel</td><td class="ok">hoch</td></tr>
+      <tr><td>automatische Zielsuche für Korrekturen</td><td>mittel</td><td class="ok">hoch</td></tr>
+      <tr><td>Masse und echter Schub</td><td>gering bis mittel</td><td>mittel</td></tr>
+      <tr><td>Relativität, Strahlungsdruck, abgeplattete Planeten</td><td>gering bis mittel</td><td class="bad">sehr gering</td></tr>
+      <tr><td>3D mit Bahnneigungen und Ebenenwechseln</td><td>Umbau des ganzen Spiels</td><td>-</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 12 Formeln -->
+<section class="frame" id="formeln">
+  <div class="head"><h2>Formelsammlung</h2><span class="tab">ARBEIT</span></div>
+  <p class="note">Nummern wie in der Seminararbeit. Indizes: 1 / 2 Start- und Zielbahn, P Planet, 0 Park- oder Zielbahn um einen Planeten, k Kreisbahn, t Transferbahn, ☉ Sonne.</p>
+  <details><summary>Alle 42 Gleichungen</summary><div class="in"><div class="eqs" id="alle-gl"></div></div></details>
+</section>
+
+<!-- 13 Begriffe -->
+<section class="frame" id="begriffe">
+  <div class="head"><h2>Begriffe</h2></div>
+  <dl class="gloss">
+    <dt>Geschwindigkeitsaufwand \(\Delta v\)</dt><dd>Summe aller Geschwindigkeitsänderungen einer Mission. Bestimmt über die Raketengrundgleichung \(\Delta v = v_e \ln(m_0/m_1)\) (Gl. 18), wie viel Treibstoff nötig ist.</dd>
+    <dt>Periapsis, Apoapsis</dt><dd>Tiefster und höchster Punkt einer Bahn. Im Spiel Pe und Ap.</dd>
+    <dt>Große Halbachse \(a\)</dt><dd>Halbe Länge der Ellipse, Mittelwert aus Periapsis- und Apoapsisabstand. Legt Energie und Umlaufzeit fest.</dd>
+    <dt>Exzentrizität \(e\)</dt><dd>Wie gestreckt die Bahn ist. 0 Kreis, zwischen 0 und 1 Ellipse, 1 Parabel, über 1 Hyperbel.</dd>
+    <dt>Hohmann-Transfer</dt><dd>Sparsamster Weg mit zwei Impulsen zwischen zwei Kreisbahnen. Eine halbe Ellipse, die beide Bahnen berührt.</dd>
+    <dt>Phasenwinkel \(\gamma\)</dt><dd>Winkel an der Sonne zwischen Start- und Zielplanet. Beim Start muss er passen, sonst ist der Zielplanet bei der Ankunft woanders.</dd>
+    <dt>Exzessgeschwindigkeit \(v_\infty\)</dt><dd>Geschwindigkeit relativ zum Planeten weit weg von ihm, also an der Grenze seiner Einflusssphäre.</dd>
+    <dt>Einflusssphäre (SOI)</dt><dd>Bereich um einen Planeten, in dem die Rechnung nur ihn als Zentralkörper zählt.</dd>
+    <dt>Patched-Conics-Näherung</dt><dd>Zerlegt den Flug in Zweikörperprobleme und setzt die Kegelschnitte an den Grenzen der Einflusssphären zusammen.</dd>
+    <dt>Oberth-Effekt</dt><dd>Ein Schub bringt mehr Bahnenergie, je schneller das Schiff schon ist, also tief im Schwerefeld an der Periapsis.</dd>
+    <dt>Gravitationsmanöver</dt><dd>Vorbeiflug an einem Planeten, der die Richtung von \(v_\infty\) dreht und so die Geschwindigkeit relativ zur Sonne ändert. Auch Swing-by genannt.</dd>
+    <dt>Umlenkwinkel \(\delta\)</dt><dd>Winkel, um den der Vorbeiflug \(v_\infty\) dreht.</dd>
+    <dt>Bezugssystem</dt><dd>Von welchem Körper aus eine Bahn gezeichnet wird. Im Spiel nur eine Darstellung, die Physik rechnet immer um den Schwerpunkt des Sonnensystems.</dd>
+  </dl>
+</section>
+
+<!-- 14 Quellen -->
+<section class="frame" id="quellen">
+  <div class="head"><h2>Quellen</h2><span class="tab">AUSWAHL</span></div>
+  <ol class="src">
+    <li><span class="k">[1]</span><span>NASA: Basics of Space Flight, Gravitation und Mechanik. <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-1/">science.nasa.gov</a></span></li>
+    <li><span class="k">[4]</span><span>NASA SP-4219: Voyager. The Grand Tour of Big Science. <a href="https://www.nasa.gov/history/SP-4219/Chapter11.html">nasa.gov</a></span></li>
+    <li><span class="k">[6]</span><span>NASA: Basics of Space Flight, Flugbahnen. <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/">science.nasa.gov</a></span></li>
+    <li><span class="k">[17]</span><span>B. Weber: Orbital Mechanics &amp; Astrodynamics, planetare Parameter. <a href="https://orbital-mechanics.space/reference/planetary-parameters.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">[22]</span><span>Blanco, P. R.; Mungan, C. E.: Rocket Propulsion, Classical Relativity, and the Oberth Effect. The Physics Teacher 57 (2019), 439–441.</span></li>
+    <li><span class="k">[23]</span><span>Weber: Planetarer Vorbeiflug. <a href="https://orbital-mechanics.space/interplanetary-maneuvers/planetary-arrival-flyby.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">[28]</span><span>Weber: Einflusssphäre. <a href="https://orbital-mechanics.space/interplanetary-maneuvers/sphere-of-influence.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">[34]</span><span>Weber: Hohmann-Transfer. <a href="https://orbital-mechanics.space/orbital-maneuvers/hohmann-transfer.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">[35]</span><span>Weber: Phasenlage interplanetarer Transfers. <a href="https://orbital-mechanics.space/interplanetary-maneuvers/interplanetary-transfer-phasing.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">[36]</span><span>Weber: Einführung in interplanetare Manöver. <a href="https://orbital-mechanics.space/interplanetary-maneuvers/introduction.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">[37]</span><span>Weber: Planetare Ankunft und Einfang. <a href="https://orbital-mechanics.space/interplanetary-maneuvers/planetary-arrival-capture.html">orbital-mechanics.space</a></span></li>
+    <li><span class="k">Curtis</span><span>H. D. Curtis: Orbital Mechanics for Engineering Students, 4. Aufl., Elsevier.</span></li>
+  </ol>
+  <p class="note">Vollständiges Verzeichnis in der Seminararbeit.</p>
+</section>
+
+<footer>
+  <span>Alle Zahlen aus der Seminararbeit (Kapitel 2 bis 6), gerundet. Simulation und Grafiken: eigenes Spiel, Grafiken auf dieser Seite aus denselben Bahnformeln gerechnet.</span>
+  <span>Gestaltung nach dem HUD des Spiels: Cyan Daten, Magenta zweites Modell, Amber Energie und Warnung, Grün Ergebnis.</span>
+</footer>
+</main>
+
+<script>
+/* Alle Grafiken werden aus den Bahnformeln gerechnet (Werte aus der Arbeit). */
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var AE = 1.496e11, MU_S = 1.32712e20, MU_E = 3.986e14, R_E = 6378.137e3;
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function de(x, d) { return x.toFixed(d === undefined ? 0 : d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function path(pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); }
+  function arrowHead(svg, x1, y1, x2, y2, cls, size) {
+    var a = Math.atan2(y2 - y1, x2 - x1), s = size || 8;
+    el('path', { d: 'M' + x2 + ' ' + y2 + 'L' + (x2 - s * Math.cos(a - 0.4)) + ' ' + (y2 - s * Math.sin(a - 0.4)) + 'L' + (x2 - s * Math.cos(a + 0.4)) + ' ' + (y2 - s * Math.sin(a + 0.4)) + 'Z', 'class': cls, style: 'fill:currentColor;stroke:none' }, svg);
+  }
+  function arrow(svg, x1, y1, x2, y2, cls, w) {
+    var g = el('g', { 'class': cls.replace(/\b([cmag])\b/, 't$1'), style: 'color:var(--' + ({ c: 'cyan', m: 'magenta', a: 'amber', g: 'green' })[cls[0]] + '-line)' }, svg);
+    el('line', { x1: x1, y1: y1, x2: x2, y2: y2, 'class': cls, 'stroke-width': w || 2.2 }, g);
+    arrowHead(g, x1, y1, x2, y2, '', 9);
+    return g;
+  }
+  // Kegelschnitt um den Ursprung: Punkte r(nu) mit Periapsisrichtung om (math. Winkel, y oben)
+  function conic(p, e, om, nu0, nu1, n) {
+    var pts = [];
+    for (var i = 0; i <= n; i++) {
+      var nu = nu0 + (nu1 - nu0) * i / n, r = p / (1 + e * Math.cos(nu));
+      pts.push([r * Math.cos(nu + om), r * Math.sin(nu + om)]);
+    }
+    return pts;
+  }
+  function toScreen(pts, cx, cy, s) { return pts.map(function (q) { return [cx + q[0] * s, cy - q[1] * s]; }); }
+
+  /* ---------- Umlaufbahnen: Start 300 km, waagerecht ---------- */
+  (function () {
+    var svg = document.getElementById('svg-kanone'), inp = document.getElementById('v-kanone'), out = document.getElementById('o-kanone');
+    var seg = document.getElementById('seg-kanone');
+    [5, 7, 7.73, 9, 11].forEach(function (v) {
+      var b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = de(v, v % 1 ? 2 : 0) + ' KM/S';
+      b.addEventListener('click', function () { inp.value = v; draw(); }); seg.appendChild(b);
+    });
+    function draw() {
+      var v = parseFloat(inp.value) * 1000, r0 = R_E + 300e3;
+      out.textContent = de(v / 1000, 2) + ' km/s';
+      clear(svg);
+      var cx = 210, cy = 200, s = 110 / R_E;
+      el('circle', { cx: cx, cy: cy, r: R_E * s, style: 'fill:var(--body-fill);stroke:var(--cyan-line);stroke-width:1' }, svg);
+      el('circle', { cx: cx, cy: cy, r: r0 * s, 'class': 'o dash', 'stroke-width': 1 }, svg);
+      var h = r0 * v, eps = v * v / 2 - MU_E / r0, p = h * h / MU_E;
+      var e = Math.sqrt(Math.max(0, 1 + 2 * eps * h * h / (MU_E * MU_E)));
+      // Start oben, Bewegung im Uhrzeigersinn: Polarwinkel phi ab dem Start
+      var omega = v * v * r0 / MU_E >= 1 ? 0 : Math.PI; // Start an der Periapsis oder Apoapsis
+      var pts = [], hit = false, maxPhi = 2 * Math.PI;
+      for (var i = 0; i <= 720; i++) {
+        var ph = maxPhi * i / 720, den = 1 + e * Math.cos(ph - omega);
+        if (den <= 0.02) break;
+        var r = p / den;
+        if (r > 60 * R_E) break;
+        var x = cx + r * Math.sin(ph) * s, y = cy - r * Math.cos(ph) * s;
+        if (r < R_E) { hit = true; pts.push([x, y]); break; }
+        if (x < -40 || x > 460 || y < -40 || y > 420) { pts.push([x, y]); break; }
+        pts.push([x, y]);
+      }
+      el('path', { d: path(pts), 'class': hit ? 'a' : (eps >= 0 ? 'm' : 'c'), 'stroke-width': 2.4 }, svg);
+      if (hit) { var q = pts[pts.length - 1]; el('circle', { cx: q[0], cy: q[1], r: 4, 'class': 'ta' }, svg); }
+      el('circle', { cx: cx, cy: cy - r0 * s, r: 4.5, 'class': 'tg' }, svg);
+      arrow(svg, cx, cy - r0 * s, cx + 46, cy - r0 * s, 'a', 2);
+      el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'class': 'lab' }, svg, 'ERDE');
+      var form, gegen;
+      if (hit) { form = 'Aufschlag'; gegen = '-'; }
+      else if (eps >= 0) { form = 'Flucht'; gegen = '-'; }
+      else {
+        var a = -MU_E / (2 * eps), other = 2 * a - r0;
+        form = e < 0.004 ? 'Kreisbahn' : 'Ellipse';
+        gegen = de((other - R_E) / 1000, 0) + ' km';
+      }
+      document.getElementById('r-form').textContent = form;
+      document.getElementById('r-form').style.color = hit ? 'var(--amber)' : (eps >= 0 ? 'var(--magenta)' : 'var(--cyan)');
+      document.getElementById('r-gegen').textContent = gegen;
+    }
+    inp.addEventListener('input', draw); draw();
+  })();
+
+  /* ---------- Keplerellipse ---------- */
+  (function () {
+    var svg = document.getElementById('svg-ellipse'), inp = document.getElementById('e-ellipse'), out = document.getElementById('o-ellipse');
+    function draw() {
+      var e = parseFloat(inp.value), a = 150, b = a * Math.sqrt(1 - e * e), c = a * e;
+      out.textContent = 'e = ' + de(e, 2);
+      clear(svg);
+      var cx = 210, cy = 140, fx = cx + c; // Brennpunkt rechts der Mitte, Periapsis rechts
+      el('ellipse', { cx: cx, cy: cy, rx: a, ry: b, 'class': 'c', 'stroke-width': 2.4 }, svg);
+      el('circle', { cx: fx, cy: cy, r: 9, style: 'fill:var(--body-fill);stroke:var(--cyan-line)' }, svg);
+      var x2 = cx - c;
+      el('path', { d: 'M' + (x2 - 5) + ' ' + cy + 'h10M' + x2 + ' ' + (cy - 5) + 'v10', 'class': 'o', 'stroke-width': 1.5, style: 'stroke:var(--dim)' }, svg);
+      // Pe, Ap
+      el('circle', { cx: cx + a, cy: cy, r: 4, 'class': 'tc' }, svg);
+      el('circle', { cx: cx - a, cy: cy, r: 4, 'class': 'tc' }, svg);
+      el('text', { x: cx + a + 8, y: cy - 8, 'class': 'lab tc' }, svg, 'PE');
+      el('text', { x: cx - a - 8, y: cy - 8, 'class': 'lab tc', 'text-anchor': 'end' }, svg, 'AP');
+      // Maßlinien
+      var yd = cy + Math.max(b, 30) + 22;
+      function dim(x1, x2, y, label, cls) {
+        el('path', { d: 'M' + x1 + ' ' + y + 'H' + x2 + 'M' + x1 + ' ' + (y - 5) + 'v10M' + x2 + ' ' + (y - 5) + 'v10', 'class': cls, 'stroke-width': 1.3 }, svg);
+        el('text', { x: (x1 + x2) / 2, y: y - 6, 'text-anchor': 'middle', 'class': 't' + cls[0] }, svg, label);
+      }
+      if (a - c > 18) dim(fx, cx + a, yd, 'rₚ', 'c');
+      dim(cx - a, fx, yd, 'rₐ', 'c');
+      dim(cx - a, cx, cy - Math.max(b, 30) - 16, 'a', 'm');
+      el('line', { x1: fx, y1: cy, x2: fx, y2: yd, 'class': 'o dash', 'stroke-width': 1 }, svg);
+      el('text', { x: 14, y: 22, 'class': 'lab' }, svg, 'rₐ / rₚ = ' + (e < 0.995 ? de((1 + e) / (1 - e), 2) : '∞'));
+    }
+    inp.addEventListener('input', draw); draw();
+  })();
+
+  /* ---------- Oberth ---------- */
+  (function () {
+    var svg = document.getElementById('svg-oberth'), inp = document.getElementById('dv-oberth'), out = document.getElementById('o-oberth');
+    var wo = 'pe', rp = R_E + 300e3, ra = R_E + 20000e3, a = (rp + ra) / 2;
+    var vp = Math.sqrt(MU_E * (2 / rp - 1 / a)), va = Math.sqrt(MU_E * (2 / ra - 1 / a));
+    document.querySelectorAll('[data-wo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        wo = b.getAttribute('data-wo');
+        document.querySelectorAll('[data-wo]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        draw();
+      });
+    });
+    function other(r, v) { var eps = v * v / 2 - MU_E / r; if (eps >= 0) return Infinity; return -MU_E / eps - r; }
+    function draw() {
+      var dv = parseFloat(inp.value);
+      out.textContent = de(dv) + ' m/s';
+      var gPe = other(rp, vp + dv) - ra, gAp = other(ra, va + dv) - rp;
+      document.getElementById('r-pe').textContent = isFinite(gPe) ? '+' + de(gPe / 1000) + ' km' : 'Flucht';
+      document.getElementById('r-ap').textContent = '+' + de(gAp / 1000) + ' km';
+      document.getElementById('r-ratio').textContent = dv > 0 ? de((vp * dv + dv * dv / 2) / (va * dv + dv * dv / 2), 1) + ' : 1' : '-';
+      clear(svg);
+      var cx = 300, cy = 150, s = 125 / (a);
+      // Ausgangsbahn: Periapsis rechts (Winkel 0)
+      var e0 = (ra - rp) / (ra + rp), p0 = a * (1 - e0 * e0);
+      el('path', { d: path(toScreen(conic(p0, e0, 0, 0, 2 * Math.PI, 240), cx, cy, s)), 'class': 'c', 'stroke-width': 2 }, svg);
+      var r1, r2v, pN, eN, om;
+      if (wo === 'pe') {
+        var aN = -MU_E / (2 * ((vp + dv) * (vp + dv) / 2 - MU_E / rp));
+        if (aN > 0) { eN = 1 - rp / aN; pN = aN * (1 - eN * eN); om = 0; }
+      } else {
+        var aN2 = -MU_E / (2 * ((va + dv) * (va + dv) / 2 - MU_E / ra));
+        var rpN = 2 * aN2 - ra;
+        if (rpN < ra) { eN = (ra - rpN) / (ra + rpN); pN = aN2 * (1 - eN * eN); om = 0; }
+        else { eN = (rpN - ra) / (ra + rpN); pN = aN2 * (1 - eN * eN); om = Math.PI; }
+      }
+      if (pN && dv > 0) el('path', { d: path(toScreen(conic(pN, eN, om, 0, 2 * Math.PI, 240), cx, cy, s)), 'class': 'm', 'stroke-width': 2 }, svg);
+      el('circle', { cx: cx, cy: cy, r: R_E * s, style: 'fill:var(--body-fill);stroke:var(--cyan-line)' }, svg);
+      var px = wo === 'pe' ? cx + rp * s : cx - ra * s;
+      var dir = wo === 'pe' ? -1 : 1; // Flugrichtung gegen den Uhrzeigersinn: an Pe nach oben, an Ap nach unten
+      arrow(svg, px, cy, px, cy + dir * 40, 'a', 2.4);
+      el('text', { x: cx + rp * s + 10, y: cy + 18, 'class': 'lab tc' }, svg, 'PE');
+      el('text', { x: cx - ra * s - 8, y: cy + 18, 'class': 'lab tc', 'text-anchor': 'end' }, svg, 'AP');
+      el('text', { x: 12, y: 22, 'class': 'lab' }, svg, 'V AN PE ' + de(vp / 1000, 2) + ' KM/S · AN AP ' + de(va / 1000, 2) + ' KM/S');
+    }
+    inp.addEventListener('input', draw); draw();
+  })();
+
+  /* Abspielen: schiebt einen Regler in `ms` Millisekunden von min bis max */
+  function player(btn, inp, ms, draw) {
+    var raf = 0, t0 = 0, v0 = 0;
+    function stop() { cancelAnimationFrame(raf); raf = 0; btn.textContent = 'ABSPIELEN'; btn.setAttribute('aria-pressed', 'false'); }
+    btn.addEventListener('click', function () {
+      if (raf) { stop(); return; }
+      var lo = parseFloat(inp.min), hi = parseFloat(inp.max);
+      if (parseFloat(inp.value) >= hi - 1e-6) inp.value = lo;
+      v0 = parseFloat(inp.value); t0 = performance.now();
+      btn.textContent = 'ANHALTEN'; btn.setAttribute('aria-pressed', 'true');
+      (function step(now) {
+        var v = v0 + (now - t0) / ms * (hi - lo);
+        if (v >= hi) { inp.value = hi; draw(); stop(); return; }
+        inp.value = v; draw(); raf = requestAnimationFrame(step);
+      })(t0);
+    });
+    inp.addEventListener('pointerdown', function () { if (raf) stop(); });
+  }
+
+  /* ---------- Hohmann Erde-Mars ---------- */
+  function sun(svg, cx, cy) { el('circle', { cx: cx, cy: cy, r: 7, style: 'fill:var(--sun)' }, svg); }
+  function planet(svg, x, y, label, cls, anchor, dx, dy) {
+    el('circle', { cx: x, cy: y, r: 5, 'class': cls }, svg);
+    if (label) el('text', { x: x + (dx || 8), y: y + (dy || -8), 'class': 'lab ' + cls, 'text-anchor': anchor || 'start' }, svg, label);
+  }
+  (function () {
+    var svg = document.getElementById('svg-hohmann'), cx = 210, cy = 195, s = 112;
+    var r1 = 1, r2 = 2.279e11 / AE, at = (r1 + r2) / 2, e = (r2 - r1) / (r2 + r1), p = at * (1 - e * e);
+    el('circle', { cx: cx, cy: cy, r: r1 * s, 'class': 'o', 'stroke-width': 1.4 }, svg);
+    el('circle', { cx: cx, cy: cy, r: r2 * s, 'class': 'o', 'stroke-width': 1.4 }, svg);
+    sun(svg, cx, cy);
+    // Periapsis bei 180 Grad (Erde links), Flug gegen den Uhrzeigersinn bis 360 Grad
+    el('path', { d: path(toScreen(conic(p, e, Math.PI, 0, Math.PI, 160), cx, cy, s)), 'class': 'c', 'stroke-width': 2.4 }, svg);
+    el('path', { d: path(toScreen(conic(p, e, Math.PI, Math.PI, 2 * Math.PI, 160), cx, cy, s)), 'class': 'c dash', 'stroke-width': 1.2 }, svg);
+    var ex = cx - r1 * s, ey = cy;
+    planet(svg, ex, ey, 'ERDE', 'tc', 'end', -8, -10);
+    var g = 44.33 * Math.PI / 180, mAng = Math.PI + g;
+    var mx = cx + r2 * s * Math.cos(mAng), my = cy - r2 * s * Math.sin(mAng);
+    planet(svg, mx, my, 'MARS BEIM START', 'tm', 'start', 10, 14);
+    planet(svg, cx + r2 * s, cy, 'ANKUNFT', 'tm', 'end', -10, -10);
+    // Phasenwinkel-Bogen
+    var rr = 48;
+    el('path', { d: 'M' + (cx - rr) + ' ' + cy + 'A' + rr + ' ' + rr + ' 0 0 0 ' + (cx + rr * Math.cos(mAng)) + ' ' + (cy - rr * Math.sin(mAng)), 'class': 'm', 'stroke-width': 1.4 }, svg);
+    el('line', { x1: cx, y1: cy, x2: mx, y2: my, 'class': 'o dash', 'stroke-width': 1 }, svg);
+    el('line', { x1: cx, y1: cy, x2: ex, y2: ey, 'class': 'o dash', 'stroke-width': 1 }, svg);
+    el('text', { x: cx - 62, y: cy + 40, 'class': 'tm' }, svg, 'γ₁ = 44,3°');
+    arrow(svg, ex, ey, ex, ey + 44, 'a', 2.4);
+    el('text', { x: ex + 6, y: ey + 40, 'class': 'ta' }, svg, 'Δv₁');
+    arrow(svg, cx + r2 * s, cy, cx + r2 * s, cy - 40, 'a', 2.4);
+    el('text', { x: cx + r2 * s - 8, y: cy - 44, 'class': 'ta', 'text-anchor': 'end' }, svg, 'Δv₂');
+    el('text', { x: 12, y: 22, 'class': 'lab' }, svg, 'r₁ = 1 AE · r₂ = 1,524 AE · 259 TAGE');
+    // Bewegung: Kreisbahnen für Erde und Mars, Keplergleichung für das Schiff
+    var MU = 1.32712e20 * 86400 * 86400 / (AE * AE * AE); // AE^3 / d^2
+    var nE = Math.sqrt(MU), nM = Math.sqrt(MU / (r2 * r2 * r2)), nT = Math.sqrt(MU / (at * at * at));
+    var tH = Math.PI / nT, gam = Math.PI - nM * tH;
+    var dyn = el('g', {}, svg), inp = document.getElementById('t-hohmann'), out = document.getElementById('o-hohmann');
+    inp.max = tH.toFixed(1);
+    function shipAt(t) {
+      var M = nT * t, E = M;
+      for (var i = 0; i < 30; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      var nu = 2 * Math.atan(Math.sqrt((1 + e) / (1 - e)) * Math.tan(E / 2)), r = at * (1 - e * Math.cos(E));
+      if (t >= tH - 1e-9) nu = Math.PI;
+      return [r, Math.PI + (nu < 0 ? nu + 2 * Math.PI : nu)];
+    }
+    function pos(r, th) { return [cx + r * s * Math.cos(th), cy - r * s * Math.sin(th)]; }
+    function draw() {
+      var t = parseFloat(inp.value);
+      while (dyn.firstChild) dyn.removeChild(dyn.firstChild);
+      var tr = [];
+      for (var k = 0; k <= 80; k++) { var q = shipAt(t * k / 80); tr.push(pos(q[0], q[1])); }
+      el('path', { d: path(tr), 'class': 'g', 'stroke-width': 3 }, dyn);
+      var pe = pos(1, Math.PI + nE * t), pm = pos(r2, Math.PI + gam + nM * t), sh = tr[tr.length - 1];
+      el('circle', { cx: pe[0], cy: pe[1], r: 6.5, 'class': 'tc', style: 'stroke:var(--panel);stroke-width:1.5' }, dyn);
+      el('circle', { cx: pm[0], cy: pm[1], r: 6.5, 'class': 'tm', style: 'stroke:var(--panel);stroke-width:1.5' }, dyn);
+      el('circle', { cx: sh[0], cy: sh[1], r: 5, 'class': 'tg', style: 'stroke:var(--panel);stroke-width:1.5' }, dyn);
+      out.textContent = 'Tag ' + de(t, 0);
+      var d = (gam + (nM - nE) * t) * 180 / Math.PI; d = ((d % 360) + 540) % 360 - 180;
+      document.getElementById('r-hoh-gamma').textContent = de(d, 1) + '°';
+      var qs = shipAt(t), xs = qs[0] * Math.cos(qs[1]), ys = qs[0] * Math.sin(qs[1]), th = Math.PI + gam + nM * t;
+      var dist = Math.hypot(xs - r2 * Math.cos(th), ys - r2 * Math.sin(th)) * AE / 1e9;
+      document.getElementById('r-hoh-dist').textContent = de(dist, 0) + ' Mio. km';
+    }
+    inp.addEventListener('input', draw); draw();
+    player(document.getElementById('play-hohmann'), inp, 9000, draw);
+  })();
+
+  /* ---------- Schneller zum Mars ---------- */
+  (function () {
+    var svg = document.getElementById('svg-schnell'), cx = 205, cy = 190, s = 82;
+    var r1 = 1, r2 = 2.279e11 / AE;
+    el('circle', { cx: cx, cy: cy, r: r1 * s, 'class': 'o', 'stroke-width': 1.4 }, svg);
+    el('circle', { cx: cx, cy: cy, r: r2 * s, 'class': 'o', 'stroke-width': 1.4 }, svg);
+    sun(svg, cx, cy);
+    var tr = [{ ra: r2, cls: 'c', op: 1 }, { ra: 1.75, cls: 'm', op: 0.55 }, { ra: 2.0, cls: 'm', op: 1 }];
+    tr.forEach(function (t) {
+      var a = (r1 + t.ra) / 2, e = (t.ra - r1) / (t.ra + r1), p = a * (1 - e * e);
+      // Schnittpunkt mit der Marsbahn (Gl. 36)
+      var nuS = t.ra === r2 ? Math.PI : Math.acos((p / r2 - 1) / e);
+      el('path', { d: path(toScreen(conic(p, e, Math.PI, 0, nuS, 160), cx, cy, s)), 'class': t.cls, 'stroke-width': 2.4, 'stroke-opacity': t.op }, svg);
+      el('path', { d: path(toScreen(conic(p, e, Math.PI, nuS, 2 * Math.PI, 160), cx, cy, s)), 'class': t.cls + ' dash', 'stroke-width': 1, 'stroke-opacity': t.op * 0.7 }, svg);
+      var q = toScreen(conic(p, e, Math.PI, nuS, nuS, 1), cx, cy, s)[0];
+      el('circle', { cx: q[0], cy: q[1], r: 4.5, 'class': 't' + t.cls, 'fill-opacity': t.op }, svg);
+    });
+    planet(svg, cx - s, cy, 'ERDE', 'tc', 'start', 8, -8);
+    el('text', { x: cx + r2 * s + 6, y: cy + 16, 'class': 'lab tc' }, svg, '1,52');
+    el('text', { x: cx + 1.75 * s + 6, y: cy + 30, 'class': 'lab tm', 'fill-opacity': .6 }, svg, '1,75');
+    el('text', { x: cx + 2.0 * s - 4, y: cy + 44, 'class': 'lab tm' }, svg, '2,0 AE');
+    var bars = document.getElementById('bars-mars');
+    [['Hohmann', 5.68, 259, 'cyan', 1], ['bis 1,75 AE', 8.22, 162, 'magenta', .55], ['bis 2,0 AE', 10.17, 137, 'magenta', 1]].forEach(function (b) {
+      var row = document.createElement('div'); row.className = 'bar';
+      row.innerHTML = '<span>' + b[0] + '<br><span class="dim">' + b[2] + ' Tage</span></span><span class="track"><span class="fill" style="width:' + (b[1] / 10.17 * 100).toFixed(1) + '%;background:var(--' + b[3] + '-line);opacity:' + b[4] + '"></span></span><span class="val">' + de(b[1], 2) + ' km/s</span>';
+      bars.appendChild(row);
+    });
+  })();
+
+  /* ---------- Vorbeiflug: Variante 2 am Jupiter ---------- */
+  (function () {
+    var svg = document.getElementById('svg-vorbeiflug');
+    var vP = 13.058, vi = 5.6432, d = 133.15 * Math.PI / 180, eJ = 1.089837;
+    el('line', { x1: 380, y1: 18, x2: 380, y2: 312, 'class': 'o', 'stroke-width': 1 }, svg);
+    el('text', { x: 16, y: 26, 'class': 'lab' }, svg, 'SYSTEM DES PLANETEN');
+    el('text', { x: 396, y: 26, 'class': 'lab' }, svg, 'SYSTEM DER SONNE');
+    // links: Hyperbel um den ruhenden Planeten, Periapsis zur Sonne (rechts), bis r = 120 px
+    var cx = 215, cy = 170, rp = 30, p = rp * (1 + eJ), nuMax = Math.acos((p / 120 - 1) / eJ);
+    el('path', { d: path(toScreen(conic(p, eJ, 0, -nuMax, nuMax, 200), cx, cy, 1)), 'class': 'c', 'stroke-width': 2.4 }, svg);
+    el('circle', { cx: cx, cy: cy, r: 14, style: 'fill:var(--body-fill);stroke:var(--cyan-line)' }, svg);
+    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'class': 'lab' }, svg, 'J');
+    function unit(a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy); return [dx / n, dy / n]; }
+    // Bewegung von nu = -nuMax nach +nuMax; Richtung an den Enden aus der Kurve
+    var cin = toScreen(conic(p, eJ, 0, -nuMax, -nuMax + 0.02, 1), cx, cy, 1), cout = toScreen(conic(p, eJ, 0, nuMax - 0.02, nuMax, 1), cx, cy, 1);
+    var ui = unit(cin[0], cin[1]), uo = unit(cout[0], cout[1]), L = 11 * vi;
+    arrow(svg, cin[0][0] - ui[0] * L, cin[0][1] - ui[1] * L, cin[0][0], cin[0][1], 'm', 2.2);
+    arrow(svg, cout[1][0], cout[1][1], cout[1][0] + uo[0] * L, cout[1][1] + uo[1] * L, 'm', 2.2);
+    el('text', { x: cin[0][0] - ui[0] * L + 14, y: cin[0][1] - ui[1] * L + 2, 'class': 'tm' }, svg, 'v∞ ein 5,64');
+    el('text', { x: cout[1][0] + uo[0] * L + 14, y: cout[1][1] + uo[1] * L + 10, 'class': 'tm' }, svg, 'v∞ aus 5,64');
+    el('text', { x: 40, y: cy + 5, 'class': 'ti' }, svg, 'δ = 133,2°');
+    el('text', { x: 16, y: 312, 'class': 'lab' }, svg, 'SONNE RECHTS');
+    // rechts: vorher und nachher, Jupiters Bahngeschwindigkeit nach oben, 12 px je km/s
+    var sc = 12;
+    function diagram(ox, phi, title, resCls, resLabel) {
+      var oy = 300, tx = ox, ty = oy - vP * sc;
+      var ex = tx + vi * Math.sin(phi) * sc, ey = ty - vi * Math.cos(phi) * sc;
+      el('text', { x: ox - 30, y: 52, 'class': 'lab' }, svg, title);
+      arrow(svg, ox, oy, tx, ty, 'c', 2.4);
+      arrow(svg, tx, ty, ex, ey, 'm', 2.2);
+      var off = Math.abs(ex - ox) < 2 ? -9 : 0; // vorher liegt alles auf einer Linie: Ergebnis daneben
+      arrow(svg, ox + off, oy, ex + off, ey, resCls, 3);
+      el('text', { x: ox + 8, y: oy - 20, 'class': 'tc' }, svg, 'vP 13,06');
+      el('text', { x: (ex + off) + (off ? -8 : 8), y: ey + (off ? 4 : -8), 'class': resCls === 'g' ? 'tg' : 'ti', 'text-anchor': off ? 'end' : 'start' }, svg, resLabel);
+    }
+    diagram(470, Math.PI, 'VORHER', 'a', '7,41');
+    diagram(620, Math.PI - d, 'NACHHER', 'g', '17,41');
+  })();
+
+  /* ---------- Vorbeiflug im zeitlichen Verlauf (Variante 2) ---------- */
+  (function () {
+    var svg = document.getElementById('svg-vb-zeit'), inp = document.getElementById('t-vb'), out = document.getElementById('o-vb');
+    var MUJ = 1.26713e17, MUS = 1.32712e20, RJ = 7.78321e11, vinf = 5643.2, rp = 5 * 71492e3, SOI = 48.2e9;
+    var a = MUJ / (vinf * vinf), e = 1 + rp * vinf * vinf / MUJ, n = Math.sqrt(MUJ / (a * a * a)), vJ = Math.sqrt(MUS / RJ), wJ = vJ / RJ;
+    // Hyperbel in ihrer eigenen Ebene (Periapsis auf +x), dann so gedreht, dass das Schiff
+    // entgegen Jupiters Bewegung ankommt und die Periapsis zur Sonne zeigt (Vorbeiflug auf der Sonnenseite)
+    function hyp(t, sg) {
+      var M = n * t, F = Math.asinh(M / e);
+      for (var i = 0; i < 50; i++) F -= (e * Math.sinh(F) - F - M) / (e * Math.cosh(F) - 1);
+      var x = a * (e - Math.cosh(F)), y = a * Math.sqrt(e * e - 1) * Math.sinh(F) * sg;
+      var r = a * (e * Math.cosh(F) - 1), fd = n / (e * Math.cosh(F) - 1);
+      var vx = -a * Math.sinh(F) * fd, vy = a * Math.sqrt(e * e - 1) * Math.cosh(F) * fd * sg;
+      return [x, y, vx, vy, r];
+    }
+    // Ausrichtung wählen: eingehende Richtung (0,-1) im Sonnensystem (Jupiter läuft nach +y, Sonne bei -x)
+    var best = null;
+    [1, -1].forEach(function (sg) {
+      var far = hyp(-4e8, sg), ang = Math.atan2(-1, 0) - Math.atan2(far[3], far[2]);
+      var px = Math.cos(ang); // Periapsis lag auf +x und wird um ang gedreht
+      if (!best || px < best.px) best = { sg: sg, ang: ang, px: px };
+    });
+    function rel(t) {
+      var h = hyp(t * 86400, best.sg), c = Math.cos(best.ang), si = Math.sin(best.ang);
+      return { x: h[0] * c - h[1] * si, y: h[0] * si + h[1] * c, vx: h[2] * c - h[3] * si, vy: h[2] * si + h[3] * c, r: h[4] };
+    }
+    function jup(t) { var th = wJ * t * 86400; return { x: RJ * Math.cos(th), y: RJ * Math.sin(th), vx: -vJ * Math.sin(th), vy: vJ * Math.cos(th) }; }
+    var T0 = parseFloat(inp.min), T1 = parseFloat(inp.max);
+    function draw() {
+      var t = parseFloat(inp.value);
+      clear(svg);
+      el('line', { x1: 380, y1: 18, x2: 380, y2: 342, 'class': 'o', 'stroke-width': 1 }, svg);
+      el('text', { x: 16, y: 26, 'class': 'lab' }, svg, 'UM JUPITER · AUSSCHNITT 50 MIO. KM');
+      el('text', { x: 396, y: 26, 'class': 'lab' }, svg, 'UM DIE SONNE · SONNE LINKS AUSSERHALB');
+      // links: Jupiter fest, Maßstab 12 Mio. km = 160 px
+      var lx = 230, ly = 200, ls = 150 / 25e9, pts = [], all = [];
+      for (var k = 0; k <= 240; k++) {
+        var tt = T0 + (T1 - T0) * k / 240, q = rel(tt), P = [lx + q.x * ls, ly - q.y * ls];
+        all.push(P); if (tt <= t) pts.push(P);
+      }
+      var clipL = el('clipPath', { id: 'clipL' }, svg); el('rect', { x: 0, y: 36, width: 378, height: 306 }, clipL);
+      var gL = el('g', { 'clip-path': 'url(#clipL)' }, svg);
+      el('path', { d: path(all), 'class': 'm dash', 'stroke-width': 1, 'stroke-opacity': .5 }, gL);
+      if (pts.length > 1) el('path', { d: path(pts), 'class': 'm', 'stroke-width': 2.6 }, gL);
+      el('circle', { cx: lx, cy: ly, r: 71492e3 * ls < 3 ? 4 : 71492e3 * ls, style: 'fill:var(--body-fill);stroke:var(--cyan-line)' }, gL);
+      el('text', { x: lx + 10, y: ly + 18, 'class': 'lab' }, gL, 'JUPITER');
+      var q = rel(t), sx = lx + q.x * ls, sy = ly - q.y * ls;
+      el('circle', { cx: sx, cy: sy, r: 5, 'class': 'tg', style: 'stroke:var(--panel);stroke-width:1.5' }, gL);
+      // rechts: Sonne fest, Ausschnitt um Jupiters Bahn
+      var rx0 = 560, ry = 190, rs = 150 / 7e10, cxS = rx0 - RJ * rs; // Sonne links außerhalb
+      function S(x, y) { return [cxS + x * rs, ry - y * rs]; }
+      var clipR = el('clipPath', { id: 'clipR' }, svg); el('rect', { x: 382, y: 36, width: 378, height: 306 }, clipR);
+      var gR = el('g', { 'clip-path': 'url(#clipR)' }, svg);
+      var arc = []; for (var k2 = -40; k2 <= 40; k2++) { var th = k2 / 40 * 0.2; arc.push(S(RJ * Math.cos(th), RJ * Math.sin(th))); }
+      el('path', { d: path(arc), 'class': 'o', 'stroke-width': 1.3 }, gR);
+      var sp = [], sa = [];
+      for (var k3 = 0; k3 <= 240; k3++) {
+        var t3 = T0 + (T1 - T0) * k3 / 240, J = jup(t3), R = rel(t3), P3 = S(J.x + R.x, J.y + R.y);
+        sa.push(P3); if (t3 <= t) sp.push(P3);
+      }
+      el('path', { d: path(sa), 'class': 'g dash', 'stroke-width': 1, 'stroke-opacity': .5 }, gR);
+      if (sp.length > 1) el('path', { d: path(sp), 'class': 'g', 'stroke-width': 2.6 }, gR);
+      var J = jup(t), Jp = S(J.x, J.y);
+      el('circle', { cx: Jp[0], cy: Jp[1], r: SOI * rs, 'class': 'm', 'stroke-width': 1, 'stroke-opacity': .7 }, gR);
+      el('circle', { cx: Jp[0], cy: Jp[1], r: 5, style: 'fill:var(--body-fill);stroke:var(--cyan-line)' }, gR);
+      el('text', { x: Jp[0] + 8, y: Jp[1] + 16, 'class': 'lab' }, gR, 'JUPITER');
+      var Sp = S(J.x + q.x, J.y + q.y);
+      el('circle', { cx: Sp[0], cy: Sp[1], r: 5, 'class': 'tg', style: 'stroke:var(--panel);stroke-width:1.5' }, gR);
+      out.textContent = (t > 0 ? '+' : '') + de(t, 1) + ' d';
+      document.getElementById('r-vb-r').textContent = de(q.r / 1e9, 2) + ' Mio. km';
+      document.getElementById('r-vb-vrel').textContent = de(Math.hypot(q.vx, q.vy) / 1000, 2) + ' km/s';
+      document.getElementById('r-vb-vsun').textContent = de(Math.hypot(q.vx + J.vx, q.vy + J.vy) / 1000, 2) + ' km/s';
+    }
+    inp.addEventListener('input', draw); draw();
+    player(document.getElementById('play-vb'), inp, 10000, draw);
+  })();
+
+  /* ---------- Saturn über Jupiter ---------- */
+  (function () {
+    var svg = document.getElementById('svg-saturn'), cx = 210, cy = 210, s = 19;
+    var r1 = 1, rJ = 7.78321e11 / AE, rSa = 1.4291e12 / AE;
+    [r1, rJ, rSa].forEach(function (r) { el('circle', { cx: cx, cy: cy, r: r * s, 'class': 'o', 'stroke-width': 1.3 }, svg); });
+    sun(svg, cx, cy);
+    function hoh(ra) { var a = (r1 + ra) / 2, e = (ra - r1) / (ra + r1); return { p: a * (1 - e * e), e: e }; }
+    var d = hoh(rSa);
+    el('path', { d: path(toScreen(conic(d.p, d.e, Math.PI, 0, Math.PI, 200), cx, cy, s)), 'class': 'c', 'stroke-width': 2.2 }, svg);
+    var j = hoh(rJ);
+    el('path', { d: path(toScreen(conic(j.p, j.e, Math.PI, 0, Math.PI, 200), cx, cy, s)), 'class': 'm', 'stroke-width': 2.2 }, svg);
+    // Vorbeiflug bei Winkel 0 (rechts). V1: a, e, nu am Jupiter 86,1 Grad, bis Apoapsis.
+    var v1a = 9.929424e11 / AE, v1e = 0.439258, v1nu = 86.1 * Math.PI / 180;
+    el('path', { d: path(toScreen(conic(v1a * (1 - v1e * v1e), v1e, -v1nu, v1nu, Math.PI, 200), cx, cy, s)), 'class': 'm', 'stroke-width': 2.2, 'stroke-opacity': .5 }, svg);
+    var v2a = 3.503558e12 / AE, v2e = 0.791918, v2p = v2a * (1 - v2e * v2e);
+    var v2nu = Math.acos((v2p / rJ - 1) / v2e), v2end = Math.acos((v2p / rSa - 1) / v2e);
+    el('path', { d: path(toScreen(conic(v2p, v2e, -v2nu, v2nu, v2end, 200), cx, cy, s)), 'class': 'm', 'stroke-width': 2.6 }, svg);
+    planet(svg, cx - s, cy, 'ERDE', 'tc', 'start', 8, -6);
+    planet(svg, cx + rJ * s, cy, 'JUPITER', 'tm', 'start', 8, 16);
+    var e1 = toScreen(conic(v1a * (1 - v1e * v1e), v1e, -v1nu, Math.PI, Math.PI, 1), cx, cy, s)[0];
+    el('circle', { cx: e1[0], cy: e1[1], r: 4, 'class': 'tm', 'fill-opacity': .5 }, svg);
+    el('text', { x: e1[0] + 8, y: e1[1] - 6, 'class': 'lab tm', 'fill-opacity': .7 }, svg, 'V1');
+    var e2 = toScreen(conic(v2p, v2e, -v2nu, v2end, v2end, 1), cx, cy, s)[0];
+    el('circle', { cx: e2[0], cy: e2[1], r: 4, 'class': 'tm' }, svg);
+    el('text', { x: e2[0] + 8, y: e2[1] + 4, 'class': 'lab tm' }, svg, 'V2');
+    var ed = toScreen(conic(d.p, d.e, Math.PI, Math.PI, Math.PI, 1), cx, cy, s)[0];
+    el('circle', { cx: ed[0], cy: ed[1], r: 4, 'class': 'tc' }, svg);
+    el('text', { x: ed[0] - 6, y: ed[1] - 8, 'class': 'lab tc', 'text-anchor': 'end' }, svg, 'DIREKT');
+    el('text', { x: 12, y: 22, 'class': 'lab' }, svg, '1 · 5,20 · 9,55 AE');
+  })();
+
+  /* ---------- Bilder aus dem Spiel ---------- */
+  var box = document.createElement('div'); box.className = 'lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Bild vergrößert');
+  var boxImg = document.createElement('img'); box.appendChild(boxImg); document.body.appendChild(box);
+  box.addEventListener('click', function () { box.classList.remove('on'); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') box.classList.remove('on'); });
+  document.querySelectorAll('figure.shots').forEach(function (fig) {
+    var items = fig.getAttribute('data-shots').split(';').map(function (x) { var p = x.split('|'); return { src: 'img/' + p[0] + '.webp', label: p[1], cap: p[2] || '' }; });
+    var seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'tablist');
+    var pic = document.createElement('div'); pic.className = 'pic';
+    var img = document.createElement('img'); img.loading = 'lazy'; img.decoding = 'async';
+    var ratio = fig.getAttribute('data-ratio'); if (ratio) img.style.aspectRatio = ratio;
+    pic.appendChild(img);
+    var cap = fig.querySelector('figcaption'), base = cap ? cap.textContent : '';
+    var btns = items.map(function (it, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = it.label; b.setAttribute('role', 'tab');
+      b.addEventListener('click', function () { show(i); }); seg.appendChild(b); return b;
+    });
+    function show(i) {
+      img.src = items[i].src; img.alt = items[i].label + (items[i].cap ? ': ' + items[i].cap : '');
+      btns.forEach(function (b, j) { b.setAttribute('aria-selected', i === j ? 'true' : 'false'); });
+      if (cap) cap.textContent = (items[i].cap ? items[i].cap + ' ' : '') + base;
+    }
+    pic.addEventListener('click', function () { boxImg.src = img.src; boxImg.alt = img.alt; box.classList.add('on'); });
+    fig.insertBefore(pic, fig.firstChild);
+    if (items.length > 1) fig.insertBefore(seg, fig.firstChild);
+    var eb = document.createElement('div'); eb.className = 'eyebrow'; eb.textContent = 'Im Spiel · Präsentationsmodus' + (items.length > 1 ? ' · ' + items.length + ' Bilder' : '');
+    fig.insertBefore(eb, fig.firstChild);
+    show(0);
+  });
+
+  /* ---------- Alle Gleichungen ---------- */
+  var GL = [
+    ['Gravitationsgesetz', 'F = G\\,\\frac{m_1 m_2}{r^2}'],
+    ['Gravitationskraft als Vektor', '\\vec{F}_1 = \\frac{G\\,m_1 m_2}{r^3}\\,\\vec{r}'],
+    ['Bewegungsgleichung des Zweikörperproblems', '\\ddot{\\vec{r}} = -\\frac{\\mu}{r^3}\\,\\vec{r}, \\qquad \\mu = G\\,(m_1 + m_2)'],
+    ['Spezifischer Drehimpuls', '\\vec{h} = \\vec{r} \\times \\dot{\\vec{r}}'],
+    ['Bahngleichung', 'r = \\frac{h^2}{\\mu}\\,\\frac{1}{1 + e\\cos\\nu}'],
+    ['Exzentrizität aus den Apsidenabständen', 'e = \\frac{r_a - r_p}{r_a + r_p}'],
+    ['Große Halbachse', '2a = r_p + r_a'],
+    ['Umlaufzeit (drittes Keplersches Gesetz)', 'T = \\frac{2\\pi}{\\sqrt{\\mu}}\\,a^{3/2}'],
+    ['Spezifische Bahnenergie', '\\varepsilon = \\frac{v^2}{2} - \\frac{\\mu}{r}'],
+    ['Bahnenergie und große Halbachse', '\\varepsilon = -\\frac{\\mu}{2a}'],
+    ['Vis-viva-Gleichung', 'v^2 = \\mu\\left(\\frac{2}{r} - \\frac{1}{a}\\right)'],
+    ['Kreisbahngeschwindigkeit', 'v_k = \\sqrt{\\frac{\\mu}{r}}'],
+    ['Fluchtgeschwindigkeit', 'v_{esc} = \\sqrt{\\frac{2\\mu}{r}} = \\sqrt{2}\\,v_k'],
+    ['Hyperbolische Exzessgeschwindigkeit', 'v_\\infty^2 = 2\\,\\varepsilon'],
+    ['Geschwindigkeitsänderung beim impulsiven Manöver', '\\Delta\\vec{v} = \\vec{v}_2 - \\vec{v}_1'],
+    ['Geschwindigkeitsaufwand einer Mission', '\\Delta v_{ges} = \\sum_i \\left|\\Delta\\vec{v}_i\\right|'],
+    ['Oberth-Effekt', '\\Delta\\varepsilon = v\\,\\Delta v + \\frac{\\Delta v^2}{2}'],
+    ['Raketengrundgleichung', '\\Delta v = v_e \\ln\\frac{m_0}{m_1}'],
+    ['N-Körperproblem', '\\ddot{\\vec{R}}_i = -G\\sum_{j \\neq i} m_j\\,\\frac{\\vec{R}_i - \\vec{R}_j}{\\left|\\vec{R}_i - \\vec{R}_j\\right|^3}'],
+    ['Große Halbachse der Hohmann-Ellipse', 'a_t = \\frac{r_1 + r_2}{2}'],
+    ['Geschwindigkeiten auf der Transferbahn', 'v_{t,1} = \\sqrt{\\mu\\left(\\frac{2}{r_1} - \\frac{1}{a_t}\\right)}, \\qquad v_{t,2} = \\sqrt{\\mu\\left(\\frac{2}{r_2} - \\frac{1}{a_t}\\right)}'],
+    ['Impulse des Hohmann-Transfers', '\\Delta v_1 = v_{t,1} - v_{k,1}, \\qquad \\Delta v_2 = v_{k,2} - v_{t,2}'],
+    ['Geschwindigkeitsaufwand des Hohmann-Transfers', '\\Delta v = \\left|\\Delta v_1\\right| + \\left|\\Delta v_2\\right|'],
+    ['Flugzeit des Hohmann-Transfers', 't_H = \\pi\\sqrt{\\frac{a_t^3}{\\mu}}'],
+    ['Mittlere Winkelgeschwindigkeit', 'n = \\frac{2\\pi}{T}'],
+    ['Phasenwinkel beim Start', '\\gamma_1 = \\pi - n_2\\,t_H'],
+    ['Synodische Periode', 'T_{syn} = \\frac{T_1\\,T_2}{\\left|T_1 - T_2\\right|}'],
+    ['Radius der Einflusssphäre', 'r_{SOI,E} = r_1\\left(\\frac{\\mu_E}{\\mu_\\odot}\\right)^{2/5}, \\qquad r_{SOI,M} = r_2\\left(\\frac{\\mu_M}{\\mu_\\odot}\\right)^{2/5}'],
+    ['Geschwindigkeitsaddition an der Einflusssphäre', '\\vec{v} = \\vec{v}_P + \\vec{v}_\\infty'],
+    ['Exzessgeschwindigkeiten beim Hohmann-Transfer', 'v_{\\infty,1} = \\Delta v_1, \\qquad v_{\\infty,2} = \\Delta v_2'],
+    ['Periapsisgeschwindigkeit der Hyperbel', 'v_p^2 = v_{esc}^2 + v_\\infty^2'],
+    ['Impuls in der Park- bzw. Zielbahn', '\\Delta v_P = \\sqrt{\\frac{2\\mu_P}{r_0} + v_\\infty^2} - \\sqrt{\\frac{\\mu_P}{r_0}}'],
+    ['Seitlicher Anteil im Schnittpunkt S', 'v_\\perp = \\frac{h}{r_2} = \\frac{r_1\\,v_{t,1}}{r_2}'],
+    ['Radialer Anteil im Schnittpunkt S', 'v_r = \\sqrt{v_{t,2}^2 - v_\\perp^2}'],
+    ['Exzessgeschwindigkeit am Mars beim schnelleren Transfer', 'v_{\\infty,2} = \\sqrt{\\left(v_{k,2} - v_\\perp\\right)^2 + v_r^2}'],
+    ['Wahre Anomalie des Schnittpunkts', '\\cos\\nu_2 = \\frac{1}{e}\\left(\\frac{r_1\\,(1+e)}{r_2} - 1\\right)'],
+    ['Exzentrizität der Vorbeiflughyperbel', 'e = 1 + \\frac{r_p\\,v_\\infty^2}{\\mu_P}'],
+    ['Umlenkwinkel', '\\sin\\frac{\\delta}{2} = \\frac{1}{e}'],
+    ['Geschwindigkeit relativ zur Sonne (Kosinussatz)', 'v^2 = v_P^2 + v_\\infty^2 + 2\\,v_P\\,v_\\infty\\cos\\varphi'],
+    ['Geschwindigkeitsänderung durch den Vorbeiflug', '\\Delta v_\\mathrm{VB} = 2\\,v_\\infty\\sin\\frac{\\delta}{2} = \\frac{2\\,v_\\infty}{e}'],
+    ['Geschwindigkeitsanteile nach dem Vorbeiflug am Jupiter', 'v_{\\perp,\\mathrm{J}} = v_{k,\\mathrm{J}} - v_{\\infty,\\mathrm{J}}\\cos\\delta, \\qquad v_{r,\\mathrm{J}} = v_{\\infty,\\mathrm{J}}\\sin\\delta'],
+    ['Tangentiale Ankunft an der Saturnbahn', '\\frac{v_{\\perp,\\mathrm{J}}^2 + v_{r,\\mathrm{J}}^2}{2} - \\frac{\\mu_\\odot}{r_\\mathrm{J}} = \\frac{1}{2}\\left(\\frac{r_\\mathrm{J}\\,v_{\\perp,\\mathrm{J}}}{r_\\mathrm{Sa}}\\right)^2 - \\frac{\\mu_\\odot}{r_\\mathrm{Sa}}']
+  ];
+  var host = document.getElementById('alle-gl');
+  GL.forEach(function (g, i) {
+    var d = document.createElement('div'); d.className = 'eq';
+    d.innerHTML = '<span>$$' + g[1] + '$$</span><span class="n">GL. ' + (i + 1) + '</span><span class="lbl"></span>';
+    d.querySelector('.lbl').textContent = g[0];
+    host.appendChild(d);
+  });
+
+  /* ---------- Formeln setzen, Darstellung, Druck ---------- */
+  function typeset() {
+    if (!window.renderMathInElement) return;
+    renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+  }
+  if (document.readyState === 'complete') typeset(); else window.addEventListener('load', typeset);
+  var btn = document.getElementById('theme');
+  function setTheme(t) {
+    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
+    btn.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+  }
+  try { setTheme(localStorage.getItem('handout-theme') || 'dark'); } catch (e) { setTheme('dark'); }
+  btn.addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    setTheme(t); try { localStorage.setItem('handout-theme', t); } catch (e) {}
+  });
+  window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); document.querySelectorAll('img[loading]').forEach(function (i) { i.loading = 'eager'; }); });
+})();
+</script>
+</body>
+</html>
